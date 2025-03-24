@@ -14,7 +14,7 @@ public class ODEParser {
     HashMap<String, Integer> variables = new HashMap<>();
     HashMap<String, Integer> parameters = new HashMap<>();
     ODESystem odeSystem;
-    class ParseError extends Exception{
+    public class ParseError extends Exception{
         String message;
         int eqID;
         public ParseError(String message, int eqID){
@@ -36,7 +36,6 @@ public class ODEParser {
             //Format: IDENTIFIER DERIVATIVE EQ EXPR
             String str = strs[i];
             Token[] tokens = tokenize(str);
-            System.out.println("done:");
             if (tokens.length > 0){
                 if (tokens[0].type != Token.Type.IDENTIFIER){
                     throw new ParseError("First element of the equation should be a variable!", i);
@@ -84,11 +83,6 @@ public class ODEParser {
                         parameterCounter += 1;
                     }
                 }
-            }
-        }
-        for (int i = 0; i < strs.length; i++){
-            for (int j = 0; j < tokensRPN[i].length; j++){
-                System.out.println(tokensRPN[i][j].type + ", " + tokensRPN[i][j].value);
             }
         }
         for (int i = 0; i < strs.length; i++){

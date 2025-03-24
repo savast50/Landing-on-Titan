@@ -37,7 +37,6 @@ public class HeunSolver implements ODESolver{
         double start = 0;
         double end = 10;
         double stepSize = 0.01;
-
         ODEParser odeParser = new ODEParser();
         ODESystem odeSystem = null;
         try {
