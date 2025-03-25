@@ -1,4 +1,5 @@
 package project1_2.odesolver;
+import java.util.*;
 public interface ODESolver{
-    double[] solve(double[] initialValues, double start, double end, double stepSize, ODESystem systemOfEquations);
+    ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations);
 }

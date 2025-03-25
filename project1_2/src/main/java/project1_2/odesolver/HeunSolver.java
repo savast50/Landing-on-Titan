@@ -1,19 +1,34 @@
 package project1_2.odesolver;
+
+import java.util.ArrayList;
+
 public class HeunSolver implements ODESolver{
     double f(double t, double y){
         return -2 * y;
     }
     @Override
-    public double[] solve(double[] initialValues, double start, double end, double stepSize, ODESystem systemOfEquations){
+    public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations){
         int variablesLen = initialValues.length;
         double[] y = initialValues.clone();
-        double t = start;
         
+        ArrayList<Double>[] res = new ArrayList[variablesLen + 1];
+
+        for(int i = 0; i < variablesLen + 1; i++)
+            res[i] = new ArrayList<Double>();
+
         double[] yPredict = new double[variablesLen];
         double[] f1 = new double[variablesLen];
         double[] f2 = new double[variablesLen];
 
-        while (t < end){
+        double t_start = t_span[0];
+        double t_stop = t_span[1];
+        double t = t_start;
+
+        while (t < t_stop){
+            res[0].add(t);
+            for(int i = 0; i < variablesLen; i++)
+                res[i+1].add(y[i]);
+
             f1 = systemOfEquations.f(t, y);
 
             for (int i = 0; i < variablesLen; i++) {
@@ -25,17 +40,14 @@ public class HeunSolver implements ODESolver{
             for (int i = 0; i < variablesLen; i++) {
                 y[i] = y[i] + (stepSize / 2) * (f1[i] + f2[i]); 
             }
-            t += stepSize;
-            System.out.println("t = "  + t + ", y = " + y[0]);
-            System.out.println("Actual value: " + Math.exp(-2.0 * t));
+            t += stepSize; 
         }
 
-        return y;
+        return res;
     }
     public static void main(String[] args){
         double[] initialValues = {1};
-        double start = 0;
-        double end = 10;
+        double[] t_span = {0.0 , 10.0};
         double stepSize = 0.01;
 
         ODEParser odeParser = new ODEParser();
@@ -48,6 +60,8 @@ public class HeunSolver implements ODESolver{
             return;
         }
         HeunSolver solver = new HeunSolver();
-        solver.solve(initialValues, start, end, stepSize, odeSystem);
+        ArrayList<Double>[] res = solver.solve(initialValues, t_span, stepSize, odeSystem);
+        for(int i = 0; i < res.length; i++)
+        System.out.println(res[i]);
     }
 }
