@@ -1,14 +1,29 @@
 package project1_2.odesolver;
 
+import java.util.ArrayList;
+
 public class EulerSolver implements ODESolver {
 
     @Override
-    public double[] solve(double[] initialValues, double start, double end, double stepSize, ODESystem systemOfEquations) {
+    public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations) {
         int variablesLen = initialValues.length;
         double[] y = initialValues.clone();
-        double t = start;
+        double t_start = t_span[0];
+        double t_stop = t_span[1];
 
-        while (t < end) {
+        ArrayList[] res = new ArrayList[variablesLen + 1];
+        for (int i = 0; i < variablesLen + 1; i++) {
+            res[i] = new ArrayList<Double>();
+        }
+
+        double t = t_start;
+
+        while (t < t_stop) {
+            res[0].add(t);
+            for (int i = 0; i < variablesLen; i++) {
+                res[i + 1].add(y[i]);
+            }
+
             double[] f = systemOfEquations.f(t, y);
 
             for (int i = 0; i < variablesLen; i++) {
@@ -16,30 +31,33 @@ public class EulerSolver implements ODESolver {
             }
 
             t += stepSize;
-
-            System.out.println("t = " + t + ", y = " + y[0]);
         }
 
-        return y;
+        return res;
     }
 
     public static void main(String[] args) {
-        double[] initialValues = {1,0};
-        double start = 0;
-        double end = 10;
+        double[] initialValues = {1, 0};
+        double[] t_span = {0.0, 10.0};
         double stepSize = 0.01;
 
         ODEParser odeParser = new ODEParser();
         ODESystem odeSystem;
         try {
-            odeSystem = odeParser.parse(new String[]{"y1' = y2",
-                    "y2' = -0.2 * y2 - y1"});
+            odeSystem = odeParser.parse(new String[]{
+                    "y1' = y2",
+                    "y2' = -0.2 * y2 - y1"
+            });
         } catch (ODEParser.ParseError e) {
             System.out.println(e.toString());
             return;
         }
 
         EulerSolver solver = new EulerSolver();
-        solver.solve(initialValues, start, end, stepSize, odeSystem);
+        ArrayList<Double>[] res = solver.solve(initialValues, t_span, stepSize, odeSystem);
+
+        for (int i = 0; i < res.length; i++) {
+            System.out.println("Parameter  " + (i+1) + ": " + res[i]);
+        }
     }
 }
