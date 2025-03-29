@@ -262,7 +262,7 @@ public class App {
 
             oText += selectedSolvers[i] + ": ";
             for (int j = 1; j < result.length; j++){
-                double val = result[j].getLast();
+                double val = result[j].get(result[j].size() - 1);
                 oText += val + "";
                 if (j < result.length - 1){
                     oText += ", ";
