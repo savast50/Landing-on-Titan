@@ -1,0 +1,123 @@
+package project1_2.odegui;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.JPanel;
+
+public class LineGraph extends JPanel{
+    private List<List<DoublePoint>> lines = new ArrayList<>();
+
+    Color[] variableColors = new Color[0];
+    boolean[] variableVisibility = new boolean[0];
+
+    double tMin;
+    double tMax;
+    double yMin;
+    double yMax;
+
+    public LineGraphMode mode = LineGraphMode.Normal;
+
+    public enum LineGraphMode{
+        Normal,
+        SolverCompare
+    }
+    public class DoublePoint {
+        public double x, y;
+        public DoublePoint(double x, double y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+    public LineGraph() {
+
+    }
+    public void clear(){
+        lines.clear();
+        tMin = Double.POSITIVE_INFINITY;
+        tMax = Double.NEGATIVE_INFINITY;
+        yMin = Double.POSITIVE_INFINITY;
+        yMax = Double.NEGATIVE_INFINITY;
+
+        repaint();
+    }
+    public void updateGraph(){
+        repaint();
+    }
+    public void setVarColors(Color[] variableColors){
+        this.variableColors = variableColors;
+    }
+    public void setVarVisibility(boolean[] variableVisibility){
+        this.variableVisibility = variableVisibility;
+    }
+    public void addMultiVar(ArrayList<Double>[] data){
+        for (int i = 1; i < data.length; i++){
+            addSingleVar(data, i-1);
+        }
+    }
+    public void addSingleVar(ArrayList<Double>[] data, int variableId){
+        List<DoublePoint> line = new ArrayList<>();
+        int pointsLen = data[0].size();
+        for (int i = 0; i < pointsLen; i++){
+            double t = data[0].get(i);
+            double y = data[variableId+1].get(i);
+            tMin = Math.min(tMin, t);
+            tMax = Math.max(tMax, t);
+            yMin = Math.min(yMin, y);
+            yMax = Math.max(yMax, y);
+
+            line.add(new DoublePoint(t, y));
+        }
+        lines.add(line);
+        repaint();
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        Graphics2D g2d = (Graphics2D) g;
+        int width = getWidth();
+        int height = getHeight();
+        int margin = 30;
+
+        //Paint the axis
+        g.setColor(Color.BLACK);
+        g2d.setStroke(new BasicStroke(1));
+
+        g.drawLine(margin, margin, width - margin, margin);
+        g.drawLine(width - margin, margin, width - margin, height - margin);
+        g.drawLine(width - margin, height - margin, margin, height - margin);
+        g.drawLine(margin, height - margin, margin, margin);
+
+        double tScale = tMax - tMin;
+        double yScale = yMax - yMin;
+
+        for (int i = 0; i < lines.size(); i++) {
+            if (!variableVisibility[i]){
+                continue;
+            }
+
+            List<DoublePoint> line = lines.get(i);
+
+            List<Point> scaledPoints = new ArrayList<>();
+            for (DoublePoint point : line) {
+                int scaledX =          (int) ((point.x - tMin) / tScale * (double) (width - margin * 2) ) + margin;
+                int scaledY = height - (int) ((point.y - yMin) / yScale * (double) (height - margin * 2)) - margin;
+                scaledPoints.add(new Point(scaledX, scaledY));
+            }
+            g.setColor(variableColors[i]);
+            g2d.setStroke(new BasicStroke(2));
+            for (int j = 1; j < scaledPoints.size(); j++) {
+                Point p1 = scaledPoints.get(j - 1);
+                Point p2 = scaledPoints.get(j);
+                g.drawLine(p1.x, p1.y, p2.x, p2.y);
+            }
+        }
+    }
+}

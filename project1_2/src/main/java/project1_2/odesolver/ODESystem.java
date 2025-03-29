@@ -3,8 +3,22 @@ package project1_2.odesolver;
 public class ODESystem {
     AST[] equations;
     double[] params = null;
+
+    String[] variableNames;
+    String[] paramNames;
+
     public ODESystem(AST[] equations){
         this.equations = equations;
+    }
+    public String[] getVariableNames(){
+        return this.variableNames;
+    } 
+    public String[] getParamNames(){
+        return this.paramNames;
+    } 
+    public void setNames(String[] variableNames, String[] paramNames){
+        this.variableNames = variableNames;
+        this.paramNames = paramNames;
     }
     public void setParams(double[] params){
         this.params = params;
@@ -57,6 +71,12 @@ public class ODESystem {
                 else{
                     return ODESystem.this.params[parameterID];
                 }
+            }
+        }
+        public class Time extends Expr{
+            @Override
+            public double eval(double t, double[] y){
+                return t;
             }
         }
         public class DependentVariable extends Expr{

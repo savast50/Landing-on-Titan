@@ -38,7 +38,7 @@ public class HeunSolver implements ODESolver{
             f2 = systemOfEquations.f(t + stepSize, yPredict);
 
             for (int i = 0; i < variablesLen; i++) {
-                y[i] = y[i] + (stepSize / 2) * (f1[i] + f2[i]); 
+                y[i] = y[i] + (stepSize / 2) * (f1[i] + f2[i]);
             }
             t += stepSize; 
         }

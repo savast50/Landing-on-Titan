@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Stack;
 
 import project1_2.odesolver.ODESystem.AST;
@@ -14,7 +15,7 @@ public class ODEParser {
     HashMap<String, Integer> variables = new HashMap<>();
     HashMap<String, Integer> parameters = new HashMap<>();
     ODESystem odeSystem;
-    class ParseError extends Exception{
+    public class ParseError extends Exception{
         String message;
         int eqID;
         public ParseError(String message, int eqID){
@@ -23,7 +24,7 @@ public class ODEParser {
         }
         @Override
         public String toString(){
-            return "Error in equation #" + eqID + ": " + message;
+            return "Error in equation # " + (eqID+1) + ": " + message;
         }
     }
     public ODESystem parse(String[] strs) throws ParseError{
@@ -36,10 +37,12 @@ public class ODEParser {
             //Format: IDENTIFIER DERIVATIVE EQ EXPR
             String str = strs[i];
             Token[] tokens = tokenize(str);
-            System.out.println("done:");
             if (tokens.length > 0){
                 if (tokens[0].type != Token.Type.IDENTIFIER){
                     throw new ParseError("First element of the equation should be a variable!", i);
+                }
+                if (variables.containsKey(tokens[0].getValue())){
+                    throw new ParseError("Repeated variable: " + tokens[0].getValue(), i);
                 }
                 variables.put(tokens[0].getValue(), i);
             }
@@ -79,21 +82,30 @@ public class ODEParser {
             for (int j = 0; j < tokensRPN[i].length; j++){
                 Token token = tokensRPN[i][j];
                 if (token.type == Token.Type.IDENTIFIER){
-                    if (!variables.containsKey(token.getValue())){
-                        parameters.put(token.getValue(), parameterCounter);
-                        parameterCounter += 1;
+                    if (!token.getValue().equals("t")){
+                        if (!variables.containsKey(token.getValue())){
+                            if (!parameters.containsKey(token.getValue())){
+                                parameters.put(token.getValue(), parameterCounter);
+                                parameterCounter += 1;
+                            }
+                        }
                     }
                 }
             }
         }
         for (int i = 0; i < strs.length; i++){
-            for (int j = 0; j < tokensRPN[i].length; j++){
-                System.out.println(tokensRPN[i][j].type + ", " + tokensRPN[i][j].value);
-            }
-        }
-        for (int i = 0; i < strs.length; i++){
             odeSystem.equations[i] = buildAST(tokensRPN[i], i);
         }
+        String[] variableNames = new String[variables.size()];
+        String[] paramNames = new String[parameters.size()];
+        for (Map.Entry<String, Integer> entry : variables.entrySet()) {
+            variableNames[entry.getValue()] = entry.getKey();
+        }
+        for (Map.Entry<String, Integer> entry : parameters.entrySet()) {
+            paramNames[entry.getValue()] = entry.getKey();
+        }
+
+        odeSystem.setNames(variableNames, paramNames);
         return odeSystem;
     }
     AST buildAST(Token[] tokens, int eqID) throws ParseError{
@@ -109,7 +121,12 @@ public class ODEParser {
                     stack.push(ast.new DependentVariable(variables.get(token.getValue())));
                 }
                 else{
-                    stack.push(ast.new Parameter(parameters.get(token.getValue())));
+                    if (token.getValue().equals("t")){
+                        stack.push(ast.new Time());
+                    }
+                    else{
+                        stack.push(ast.new Parameter(parameters.get(token.getValue())));
+                    }
                 }
             }
             else if (token.isOperator()){
@@ -123,7 +140,7 @@ public class ODEParser {
                         stack.push(ast.new UOperator(expr, UOperator.Type.NEG));
                     }
                     else{
-                        System.out.println("Error:" + token.getValue());
+                        throw new ParseError("Internal error.", eqID);
                     }
                 }
                 else{
@@ -149,7 +166,7 @@ public class ODEParser {
                         stack.push(ast.new BOperator(left, right, BOperator.Type.POW));
                     }
                     else{
-                        System.out.println("Error");
+                        throw new ParseError("Internal error.", eqID);
                     }
                 }
             }
@@ -387,7 +404,7 @@ public class ODEParser {
             parser.parse(new String[]{"S' = -k*S*I + mu * (1 - S)"});
         }
         catch (ParseError e){
-            System.out.println("oops error: " + e.message);
+            System.out.println("oops error: " + e.toString());
         }
     }
 }
