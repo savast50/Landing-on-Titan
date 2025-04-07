@@ -1,14 +1,21 @@
 package project1_2.odesolver;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+
 public class ODESystem {
-    AST[] equations;
+    ArrayList<Function> equations = new ArrayList<>();
     double[] params = null;
 
     String[] variableNames;
     String[] paramNames;
 
-    public ODESystem(AST[] equations){
-        this.equations = equations;
+    public ODESystem(){}
+    public ODESystem(Function[] equations){
+        this.equations = new ArrayList<>(Arrays.asList(equations));
+    }
+    public void addAST(Function eq){
+        this.equations.add(eq);
     }
     public String[] getVariableNames(){
         return this.variableNames;
@@ -29,19 +36,37 @@ public class ODESystem {
     }
 
     public double[] f(double t, double[] y){
-        double[] output = new double[equations.length];
-        for (int i = 0; i < equations.length; i++){
-            output[i] = equations[i].expr.eval(t, y);
+        double[] output = new double[equations.size()];
+        for (int i = 0; i < equations.size(); i++){
+            output[i] = equations.get(i).eval(t, y);
         }
         return output;
     }
+    public interface Function{
+        public double eval(double t, double[] y);
+    }
+    public class NativeFunction implements Function{
+        ODEFunction f;
+        public NativeFunction(ODEFunction f){
+            this.f = f;
+        }
+        @Override
+        public double eval(double t, double[] y){
+            return f.eval(t, y);
+        }
 
-    public class AST {
+        @FunctionalInterface
+        public interface ODEFunction{
+            double eval(double t, double[] y);
+        }
+    }
+    public class ASTFunction implements Function{
         Expr expr;
     
-        public AST(Expr expr){
+        public ASTFunction(Expr expr){
             this.expr = expr;
         }
+        @Override
         public double eval(double t, double[] y){
             return this.expr.eval(t, y);
         }

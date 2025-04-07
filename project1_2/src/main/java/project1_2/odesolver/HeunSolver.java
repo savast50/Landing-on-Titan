@@ -1,6 +1,7 @@
 package project1_2.odesolver;
 
 import java.util.ArrayList;
+import project1_2.odesolver.ODESystem.Function;
 
 public class HeunSolver implements ODESolver{
     double f(double t, double y){
@@ -10,7 +11,8 @@ public class HeunSolver implements ODESolver{
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations){
         int variablesLen = initialValues.length;
         double[] y = initialValues.clone();
-        
+
+        @SuppressWarnings("unchecked")
         ArrayList<Double>[] res = new ArrayList[variablesLen + 1];
 
         for(int i = 0; i < variablesLen + 1; i++)
@@ -47,21 +49,15 @@ public class HeunSolver implements ODESolver{
     }
     public static void main(String[] args){
         double[] initialValues = {1};
-        double[] t_span = {0.0 , 10.0};
-        double stepSize = 0.01;
+        double[] t_span = {0.0 , 10000.0};
+        double stepSize = 0.001;
 
-        ODEParser odeParser = new ODEParser();
-        ODESystem odeSystem = null;
-        try {
-            odeSystem = odeParser.parse(new String[]{"y' = -2 * y"});
-        }
-        catch (ODEParser.ParseError e){
-            System.out.println(e.toString());
-            return;
-        }
+        ODESystem odeSystem = new ODESystem();
+        Function nativeFun = odeSystem.new NativeFunction((t, y) -> - 2.0 * y[0]);
+        odeSystem.addAST(nativeFun);
+
         HeunSolver solver = new HeunSolver();
         ArrayList<Double>[] res = solver.solve(initialValues, t_span, stepSize, odeSystem);
-        for(int i = 0; i < res.length; i++)
-        System.out.println(res[i]);
+        System.out.println(res[0].get(res[0].size() - 1));
     }
 }

@@ -10,8 +10,9 @@ public class EulerSolver implements ODESolver {
         double[] y = initialValues.clone();
         double t_start = t_span[0];
         double t_stop = t_span[1];
-
-        ArrayList[] res = new ArrayList[variablesLen + 1];
+        
+        @SuppressWarnings("unchecked")
+        ArrayList<Double>[] res = new ArrayList[variablesLen + 1];
         for (int i = 0; i < variablesLen + 1; i++) {
             res[i] = new ArrayList<Double>();
         }

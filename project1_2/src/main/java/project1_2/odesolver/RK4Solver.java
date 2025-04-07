@@ -12,7 +12,8 @@ public class RK4Solver implements ODESolver{
 
         int varLength = initialValues.length;
         double[] X = initialValues.clone();
-
+        
+        @SuppressWarnings("unchecked")
         ArrayList<Double>[] res = new ArrayList[varLength + 1];
 
         for(int i = 0; i < varLength + 1; i++)

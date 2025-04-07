@@ -6,10 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
-import project1_2.odesolver.ODESystem.AST;
-import project1_2.odesolver.ODESystem.AST.BOperator;
-import project1_2.odesolver.ODESystem.AST.Expr;
-import project1_2.odesolver.ODESystem.AST.UOperator;
+import project1_2.odesolver.ODESystem.Function;
+import project1_2.odesolver.ODESystem.ASTFunction;
+import project1_2.odesolver.ODESystem.ASTFunction.BOperator;
+import project1_2.odesolver.ODESystem.ASTFunction.Expr;
+import project1_2.odesolver.ODESystem.ASTFunction.UOperator;
 
 public class ODEParser {
     HashMap<String, Integer> variables = new HashMap<>();
@@ -30,7 +31,7 @@ public class ODEParser {
     public ODESystem parse(String[] strs) throws ParseError{
         variables.clear();
         parameters.clear();
-        odeSystem = new ODESystem(new AST[strs.length]);
+        odeSystem = new ODESystem();
 
         Token[][] tokensRPN = new Token[strs.length][];
         for (int i = 0; i < strs.length; i++){
@@ -94,7 +95,7 @@ public class ODEParser {
             }
         }
         for (int i = 0; i < strs.length; i++){
-            odeSystem.equations[i] = buildAST(tokensRPN[i], i);
+            odeSystem.addAST(buildAST(tokensRPN[i], i));
         }
         String[] variableNames = new String[variables.size()];
         String[] paramNames = new String[parameters.size()];
@@ -108,9 +109,9 @@ public class ODEParser {
         odeSystem.setNames(variableNames, paramNames);
         return odeSystem;
     }
-    AST buildAST(Token[] tokens, int eqID) throws ParseError{
-        AST ast = odeSystem.new AST(null);
-        Stack<AST.Expr> stack = new Stack<>();
+    Function buildAST(Token[] tokens, int eqID) throws ParseError{
+        ASTFunction ast = odeSystem.new ASTFunction(null);
+        Stack<ASTFunction.Expr> stack = new Stack<>();
         for (int i = 0; i < tokens.length; i++){
             Token token = tokens[i];
             if (token.isNumber()){

@@ -2,7 +2,7 @@
 
 ## App instructions
 
-Run the `App.java` file. The program consists of separate windows:
+Run the `Main.java` file in the `odegui` package. The program consists of separate windows:
 
 - Graph
 
