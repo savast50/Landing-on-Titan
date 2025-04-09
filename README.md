@@ -1,6 +1,6 @@
 # Project 1-2
 
-## App instructions
+## ODE solver App instructions
 
 Run the `Main.java` file in the `odegui` package. The program consists of separate windows:
 
