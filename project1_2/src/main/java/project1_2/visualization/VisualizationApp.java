@@ -9,8 +9,8 @@ import project1_2.engine.Time;
 import project1_2.engine.entities.Camera;
 import project1_2.engine.entities.Entity;
 import project1_2.engine.entities.Scene;
-import project1_2.engine.models.ModelData;
-import project1_2.engine.models.TexturedModel;
+import project1_2.engine.render.ModelData;
+import project1_2.engine.render.TexturedModel;
 import project1_2.engine.textures.ModelTexture;
 
 public class VisualizationApp extends App{

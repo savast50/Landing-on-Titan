@@ -1,4 +1,4 @@
-package project1_2.engine.models;
+package project1_2.engine.render;
 
 public class ModelData {
     private int vaoID;

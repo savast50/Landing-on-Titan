@@ -7,6 +7,7 @@ import java.nio.FloatBuffer;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
@@ -60,20 +61,14 @@ public abstract class ShaderProgram {
     protected void loadVector3(int location, Vector3f val){
         GL20.glUniform3f(location, val.x, val.y, val.z);
     }
+    protected void loadVector4(int location, Vector4f val){
+        GL20.glUniform4f(location, val.x, val.y, val.z, val.w);
+    }
     protected void loadBoolean(int location, boolean val){
         GL20.glUniform1i(location, val?1:0);
     }
     protected void loadMatrix4(int location, Matrix4f val){
-        /*
-        float[] sigma = new float[16];
-        val.get(sigma);
-
-        matrixBuffer.put(sigma);
-        matrixBuffer.flip(); 
-        */
-
         val.get(matrixBuffer);
-        
         GL20.glUniformMatrix4fv(location, false, matrixBuffer);
     }
 

@@ -1,6 +1,6 @@
 package project1_2.engine.entities;
 
-import project1_2.engine.models.TexturedModel;
+import project1_2.engine.render.TexturedModel;
 
 public class Entity {
     private Scene scene;

@@ -53,8 +53,8 @@ public class Transform extends Component{
         this.rotation = new Quaternionf().rotationXYZ(eulerAngles.x, eulerAngles.y, eulerAngles.z);
         updateTransformationMatrix();
     }
-    public void rotate(float amount, Vector3f axis){
-        float angle = Math.deg2rad(amount);
+    public void rotate(float degrees, Vector3f axis){
+        float angle = Math.deg2rad(degrees);
         this.rotation.rotateAxis(angle, axis);
         updateTransformationMatrix();
     }

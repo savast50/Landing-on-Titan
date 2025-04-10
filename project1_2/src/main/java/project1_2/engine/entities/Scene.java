@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Queue;
 
-import project1_2.engine.Renderer;
-import project1_2.engine.models.TexturedModel;
+import project1_2.engine.render.Renderer;
+import project1_2.engine.render.TexturedModel;
 import project1_2.engine.shaders.StaticShader;
 
 public class Scene {

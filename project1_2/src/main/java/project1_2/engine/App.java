@@ -1,6 +1,7 @@
 package project1_2.engine;
 
 import project1_2.engine.entities.Scene;
+import project1_2.engine.render.Renderer;
 import project1_2.engine.shaders.StaticShader;
 import project1_2.engine.ui.UI;
 

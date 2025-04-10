@@ -1,4 +1,4 @@
-package project1_2.engine;
+package project1_2.engine.render;
 
 
 import static org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback;
@@ -10,9 +10,8 @@ import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
+import project1_2.engine.WindowManager;
 import project1_2.engine.entities.Entity;
-import project1_2.engine.models.ModelData;
-import project1_2.engine.models.TexturedModel;
 import project1_2.engine.shaders.StaticShader;
 
 public class Renderer {
@@ -25,7 +24,7 @@ public class Renderer {
 
     public Renderer(StaticShader shader){
         updateProjectionMatrix(shader);
-        
+
         glfwSetFramebufferSizeCallback(WindowManager.getWindow(), (window, w, h) -> {
             glViewport(0, 0, w, h);
             updateProjectionMatrix(shader);
@@ -37,8 +36,15 @@ public class Renderer {
         GL11.glEnable(GL11.GL_DEPTH_TEST);
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
         GL11.glClearColor(0,0,0f,1);
+        
+        //GL11.glBegin(GL11.GL_LINES);
+        //GL11.glVertex3f(0.0f, 0.0f, 0.0f); // Point 1
+        //GL11.glVertex3f(1.0f, 1.0f, 1.0f); // Point 2
+        //GL11.glEnd();
     }
     public void render(Entity entity, StaticShader shader){
+
+
         TexturedModel texturedModel = entity.getTexturedModel();
         if (texturedModel == null){
             return;
@@ -51,6 +57,8 @@ public class Renderer {
 
         Matrix4f transformationMatrix = entity.transform().getTransformationMatrix();
         shader.loadTransformationMatrix(transformationMatrix);
+
+        shader.loadColor(texturedModel.getColor());
 
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, texturedModel.getTexture().getTextureID());

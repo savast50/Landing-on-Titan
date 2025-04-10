@@ -9,9 +9,9 @@ import java.util.List;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
+import project1_2.engine.render.ModelData;
 
-import project1_2.engine.models.ModelData;
+import java.util.ArrayList;
 
 public class OBJLoader {
     public static ModelData loadOBJModel(String fileName, Loader loader){

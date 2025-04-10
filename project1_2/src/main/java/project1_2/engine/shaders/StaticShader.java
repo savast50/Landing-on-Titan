@@ -1,6 +1,7 @@
 package project1_2.engine.shaders;
 
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 public class StaticShader extends ShaderProgram{
     private static final String VERTEX_FILE = "project1_2/src/main/java/project1_2/engine/shaders/vert.txt";
@@ -10,6 +11,8 @@ public class StaticShader extends ShaderProgram{
     private int locationProjectionMatrix;
     private int locationViewMatrix;
 
+    private int locationColor;
+
     public StaticShader(){
         super(VERTEX_FILE, FRAGMENT_FILE);
     }
@@ -18,6 +21,7 @@ public class StaticShader extends ShaderProgram{
         locationTransformationMatrix = super.getUniformLocation("transformationMatrix");
         locationProjectionMatrix = super.getUniformLocation("projectionMatrix");
         locationViewMatrix = super.getUniformLocation("viewMatrix");
+        locationColor = super.getUniformLocation("color");
     }
     @Override
     protected void bindAttribs() {
@@ -32,5 +36,8 @@ public class StaticShader extends ShaderProgram{
     }
     public void loadViewMatrix(Matrix4f matrix){
         super.loadMatrix4(locationViewMatrix, matrix);
+    }
+    public void loadColor(Vector4f color){
+        super.loadVector4(locationColor, color);
     }
 }

@@ -5,8 +5,13 @@ in vec2 pass_textureCoords;
 out vec4 out_color;
 
 uniform sampler2D textureSampler;
+uniform vec4 color;
 
 void main(void){
-    //out_color = vec4(pass_textureCoords.x, pass_textureCoords.y, 1, 1);
-    out_color = texture(textureSampler, pass_textureCoords);
+    vec4 col = texture(textureSampler, pass_textureCoords);
+    col.x *= color.x;
+    col.y *= color.y;
+    col.z *= color.z;
+    col.w *= color.w;
+    out_color = col;
 }
