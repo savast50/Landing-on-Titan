@@ -15,6 +15,7 @@ import project1_2.engine.textures.ModelTexture;
 
 public class VisualizationApp extends App{
     Entity earth;
+    Entity mars;
     
     public VisualizationApp(){
         super("Solar system", 1280, 720);
@@ -25,26 +26,35 @@ public class VisualizationApp extends App{
         Loader loader = super.loader();
 
 		ModelData data = OBJLoader.loadOBJModel("sphere", loader);
-		ModelTexture texture = new ModelTexture(loader.loadJPGTexture("earth_albedo"));
-		TexturedModel texturedModel = new TexturedModel(data, texture);
+		ModelTexture earthTexture = new ModelTexture(loader.loadJPGTexture("earth_albedo"));
+
+		TexturedModel earthTexturedModel = new TexturedModel(data, earthTexture);
 		earth = scene.spawn();
-		earth.addComponent(texturedModel);
+		earth.addComponent(earthTexturedModel);
 		earth.transform().setTranslation(0,0,-1);
+
+		ModelTexture marsTexture = new ModelTexture(loader.loadJPGTexture("mars"));
+		TexturedModel marsTexturedModel = new TexturedModel(data, marsTexture);
+		mars = scene.spawn();
+		mars.addComponent(marsTexturedModel);
+		mars.transform().setTranslation(5,0,-1);
 
 		Entity cam = scene.spawn();
 		cam.addComponent(new Camera());
         cam.addComponent(new CameraMove());
         cam.transform().setTranslation(0,0,5);
+
+        super.ui().setImguiLayer(new ImGuiTest());
     }
 
     @Override
     public void update() {
-        earth.transform().rotate(Time.getDelta(), new Vector3f(0,1f,0));
+        earth.transform().rotate(Time.getDelta() * 5f, new Vector3f(0,1f,0));
+        mars.transform().rotate(Time.getDelta() * 5f, new Vector3f(0,1f,0));
     }
 
     @Override
     public void stop() {
-        System.out.println("Stopped!");
     }
     public static void main(String[] args){
         VisualizationApp app = new VisualizationApp();

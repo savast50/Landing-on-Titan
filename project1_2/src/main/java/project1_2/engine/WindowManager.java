@@ -4,7 +4,6 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryStack;
 
 import static org.lwjgl.system.MemoryStack.*;
@@ -31,6 +30,7 @@ public class WindowManager {
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 		glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE); // For macOS
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE); // Make the window resizable
 
 		window = glfwCreateWindow(width, height, title, NULL, NULL);
 		if (window == NULL) {
@@ -60,7 +60,6 @@ public class WindowManager {
 		glfwSwapInterval(1); //vsync
 		glfwShowWindow(window);
 		GL.createCapabilities();
-		GL11.glViewport(0, 0, width, height);
 	}
 
 	public static void updateWindow() {

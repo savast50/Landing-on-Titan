@@ -16,6 +16,8 @@
             
         <lwjgl.version>3.3.6</lwjgl.version>
         <lwjgl.natives>natives-windows</lwjgl.natives>
+
+    	<imgui.java.version>1.81.0</imgui.java.version>
     </properties>
     
     
@@ -32,6 +34,22 @@
     </dependencyManagement>
 
     <dependencies>
+	<!-- UI -->
+    <dependency>
+        <groupId>io.github.spair</groupId>
+        <artifactId>imgui-java-binding</artifactId>
+        <version>${imgui.java.version}</version>
+    </dependency>
+    <dependency>
+        <groupId>io.github.spair</groupId>
+        <artifactId>imgui-java-lwjgl3</artifactId>
+        <version>${imgui.java.version}</version>
+    </dependency>
+    <dependency>
+        <groupId>io.github.spair</groupId>
+        <artifactId>imgui-java-natives-windows</artifactId>
+        <version>${imgui.java.version}</version>
+    </dependency>
 	<!-- JOML (linear algebra library)-->
 	<dependency>
 		<groupId>org.joml</groupId>
@@ -67,35 +85,11 @@
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-fmod</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-freetype</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-glfw</artifactId>
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-harfbuzz</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-hwloc</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-jawt</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-jemalloc</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-ktx</artifactId>
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
@@ -116,14 +110,6 @@
 	<dependency>
 		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-meow</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-meshoptimizer</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-msdfgen</artifactId>
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
@@ -163,10 +149,6 @@
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-openxr</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-opus</artifactId>
 	</dependency>
 	<dependency>
@@ -188,10 +170,6 @@
 	<dependency>
 		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-shaderc</artifactId>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-spvc</artifactId>
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
@@ -250,32 +228,12 @@
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-freetype</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-glfw</artifactId>
 		<classifier>${lwjgl.natives}</classifier>
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-harfbuzz</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-hwloc</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-jemalloc</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-ktx</artifactId>
 		<classifier>${lwjgl.natives}</classifier>
 	</dependency>
 	<dependency>
@@ -301,16 +259,6 @@
 	<dependency>
 		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-meow</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-meshoptimizer</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-msdfgen</artifactId>
 		<classifier>${lwjgl.natives}</classifier>
 	</dependency>
 	<dependency>
@@ -350,11 +298,6 @@
 	</dependency>
 	<dependency>
 		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-openxr</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-opus</artifactId>
 		<classifier>${lwjgl.natives}</classifier>
 	</dependency>
@@ -381,11 +324,6 @@
 	<dependency>
 		<groupId>org.lwjgl</groupId>
 		<artifactId>lwjgl-shaderc</artifactId>
-		<classifier>${lwjgl.natives}</classifier>
-	</dependency>
-	<dependency>
-		<groupId>org.lwjgl</groupId>
-		<artifactId>lwjgl-spvc</artifactId>
 		<classifier>${lwjgl.natives}</classifier>
 	</dependency>
 	<dependency>

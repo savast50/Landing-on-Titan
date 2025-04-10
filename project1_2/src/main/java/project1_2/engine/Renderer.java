@@ -1,6 +1,9 @@
 package project1_2.engine;
 
 
+import static org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback;
+import static org.lwjgl.opengl.GL11.glViewport;
+
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -21,11 +24,13 @@ public class Renderer {
     private Matrix4f projectionMatrix;
 
     public Renderer(StaticShader shader){
-        createProjectionMatrix();
-
-        shader.start();
-        shader.loadProjectionMatrix(projectionMatrix);
-        shader.stop();
+        updateProjectionMatrix(shader);
+        
+        glfwSetFramebufferSizeCallback(WindowManager.getWindow(), (window, w, h) -> {
+            glViewport(0, 0, w, h);
+            updateProjectionMatrix(shader);
+            System.out.println("Projection matrix updated");
+        });
     }
 
     public void prepare(){
@@ -57,7 +62,7 @@ public class Renderer {
         GL30.glBindVertexArray(0);
     }
 
-    private void createProjectionMatrix(){
+    private void updateProjectionMatrix(StaticShader shader){
         int[] windowSize = WindowManager.getWindowSize();
         float aspectRatio = (float)windowSize[0] / (float)windowSize[1];
         float yScale = (1f / (float)Math.tan(Math.toRadians((double)FOV / 2.0))) * aspectRatio;
@@ -70,5 +75,9 @@ public class Renderer {
         projectionMatrix.m23(-1);
         projectionMatrix.m32(-(2 * NEAR_PLANE * FAR_PLANE) / frustumLen);
         projectionMatrix.m33(0);
+
+        shader.start();
+        shader.loadProjectionMatrix(projectionMatrix);
+        shader.stop();
     }
 }
