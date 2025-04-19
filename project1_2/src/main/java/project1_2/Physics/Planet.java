@@ -4,11 +4,11 @@ import java.util.*;
 
 public class Planet{
 
-  private String name = "Not Attribuate";
+  private String name;
   private ArrayList<Double> coord = new ArrayList<>();
   private ArrayList<Double> speed = new ArrayList<>();
-  private double mass = -1.0;
-  private final double G = 6.6743 * Math.pow(10, -11);
+  private double mass;
+  private final double G = 1.99356081 * Math.pow(10, -44);
 
   public static void main(String[] args) {
       String FileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC.csv";
@@ -23,7 +23,7 @@ public class Planet{
       for(int i = 0; i<names.size(); i++){
         planets.add(new Planet(names.get(i), position.get(i), speed.get(i), mass.get(i)));
       }
-      planets.get(3).Forces(planets);
+      //planets.get(3).Forces(planets);
 
   }
 

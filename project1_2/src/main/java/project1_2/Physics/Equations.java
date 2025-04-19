@@ -31,12 +31,13 @@ public class Equations {
         Equations equations = new Equations(planets);
 
         RK4Solver RK4 = new RK4Solver();
-        double[] t_span = {0.0, 60266};
-        ArrayList<Double>[] traj = RK4.solve(y, t_span, 1, equations);
+        double[] t_span = {0.0, 3600*24*365*14};
+        ArrayList<Double>[] traj = RK4.solve(y, t_span, 180, equations);
         System.out.println("Done");
 
         CSVwriter result = new CSVwriter();
-        result.write(traj, "result.csv", names);
+        result.write(traj, "resultau.csv", names);
+        System.out.println("csv");
 
     }
     public Equations(ArrayList<Planet> planets){

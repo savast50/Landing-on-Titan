@@ -14,6 +14,7 @@ public class CSVreader {
         file.parser(FileName);
     }
     public void parser(String FileName){
+        double au = 149597870.7;
         List<List<String>> records = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(FileName))) {
             String line;
@@ -39,13 +40,13 @@ public class CSVreader {
 
             ArrayList<Double> position = new ArrayList<>();
             for(int j = 1; j<4;j++)
-                position.add(Double.parseDouble(tmp.get(j).replace(",", ".")));
+                position.add((Double.parseDouble(tmp.get(j).replace(",", ".")))/au);
 
             coord.add(position);
 
             ArrayList<Double> speed = new ArrayList<>();
             for(int j = 4; j<7;j++)
-                speed.add(Double.parseDouble(tmp.get(j).replace(",", ".")));
+                speed.add((Double.parseDouble(tmp.get(j).replace(",", ".")))/au);
 
             spd.add(speed);
                   
