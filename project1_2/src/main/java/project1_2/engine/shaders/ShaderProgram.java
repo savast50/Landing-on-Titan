@@ -4,6 +4,8 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.FloatBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -72,19 +74,16 @@ public abstract class ShaderProgram {
         GL20.glUniformMatrix4fv(location, false, matrixBuffer);
     }
 
-    private static int loadShader(String file, int type){
-		StringBuilder shaderSource = new StringBuilder();
-		try{
-			BufferedReader reader = new BufferedReader(new FileReader(file));
-			String line;
-			while((line = reader.readLine())!=null){
-				shaderSource.append(line).append("//\n");
-			}
-			reader.close();
-		}catch(IOException e){
-			e.printStackTrace();
-			System.exit(-1);
-		}
+    private static int loadShader(String file, int type) {
+        String shaderSource;
+        try{
+            shaderSource = Files.readString(Path.of(file));
+        }
+        catch (IOException e){
+            System.out.println(e.getMessage());
+            System.err.println("Could not compile shader!");
+            return 0;
+        }
 		int shaderID = GL20.glCreateShader(type);
 		GL20.glShaderSource(shaderID, shaderSource);
 		GL20.glCompileShader(shaderID);
