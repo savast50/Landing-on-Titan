@@ -8,10 +8,6 @@ uniform sampler2D textureSampler;
 uniform vec4 color;
 
 void main(void){
-    vec4 col = texture(textureSampler, pass_textureCoords);
-    col.x *= color.x;
-    col.y *= color.y;
-    col.z *= color.z;
-    col.w *= color.w;
+    vec4 col = texture(textureSampler, pass_textureCoords) * color;
     out_color = col;
 }

@@ -1,6 +1,7 @@
 package project1_2.visualization;
 
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import project1_2.engine.App;
 import project1_2.engine.Loader;
@@ -28,16 +29,17 @@ public class VisualizationApp extends App{
 		ModelData data = OBJLoader.loadOBJModel("sphere", loader);
 		ModelTexture earthTexture = new ModelTexture(loader.loadJPGTexture("earth_albedo"));
 
-		TexturedModel earthTexturedModel = new TexturedModel(data, earthTexture);
-		earth = scene.spawn();
-		earth.addComponent(earthTexturedModel);
-		earth.transform().setTranslation(0,0,-1);
-
 		ModelTexture marsTexture = new ModelTexture(loader.loadJPGTexture("mars"));
 		TexturedModel marsTexturedModel = new TexturedModel(data, marsTexture);
 		mars = scene.spawn();
 		mars.addComponent(marsTexturedModel);
-		mars.transform().setTranslation(5,0,-1);
+		mars.transform().setTranslation(0,0,-5);
+        
+		TexturedModel earthTexturedModel = new TexturedModel(data, earthTexture, new Vector4f(1f, 1f, 1f, 0.5f));
+		earth = scene.spawn();
+		earth.addComponent(earthTexturedModel);
+		earth.transform().setTranslation(0,0,0);
+
 
 		Entity cam = scene.spawn();
 		cam.addComponent(new Camera());
