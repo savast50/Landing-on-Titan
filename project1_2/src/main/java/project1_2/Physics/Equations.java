@@ -40,7 +40,7 @@ public class Equations {
         System.out.println("Done");
 
         CSVwriter result = new CSVwriter();
-        result.write(traj, "resultnew.csv", names);
+        result.write(traj, "result.csv", names);
         System.out.println("csv");
 
     }
