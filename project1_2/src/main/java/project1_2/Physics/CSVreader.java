@@ -14,7 +14,8 @@ public class CSVreader {
         file.parser(FileName);
     }
     public void parser(String FileName){
-        double au = 149597870.7;
+        //double au = 149597870.7;
+        double au = 1;
         List<List<String>> records = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(FileName))) {
             String line;
