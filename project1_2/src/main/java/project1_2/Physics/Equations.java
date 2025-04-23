@@ -30,13 +30,17 @@ public class Equations {
         //planets.get(3).Forces(planets);
         Equations equations = new Equations(planets);
 
+        // varibales
+        double years = 3600*24*365;
+        double minute = 60;
+
         RK4Solver RK4 = new RK4Solver();
-        double[] t_span = {0.0, 3600*24*365*14};
-        ArrayList<Double>[] traj = RK4.solve(y, t_span, 180, equations);
+        double[] t_span = {0.0, 4*years};
+        ArrayList<Double>[] traj = RK4.solve(y, t_span, 3*minute, equations);
         System.out.println("Done");
 
         CSVwriter result = new CSVwriter();
-        result.write(traj, "resultau.csv", names);
+        result.write(traj, "resultnew.csv", names);
         System.out.println("csv");
 
     }

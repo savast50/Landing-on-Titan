@@ -8,7 +8,8 @@ public class Planet{
   private ArrayList<Double> coord = new ArrayList<>();
   private ArrayList<Double> speed = new ArrayList<>();
   private double mass;
-  private final double G = 1.99356081 * Math.pow(10, -44);
+  //private final double G = 1.99356081 * Math.pow(10, -44);
+  private final double G = 6.6743 * Math.pow(10, -20);
 
   public static void main(String[] args) {
       String FileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC.csv";
