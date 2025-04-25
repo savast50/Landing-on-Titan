@@ -19,7 +19,8 @@ import java.awt.event.*;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 
-public class App {
+public class
+App {
     JFrame frame;
 
     JPanel equationsPanel;

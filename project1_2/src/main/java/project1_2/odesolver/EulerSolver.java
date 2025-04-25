@@ -38,7 +38,7 @@ public class EulerSolver implements ODESolver {
     }
 
     public static void main(String[] args) {
-        double[] initialValues = {1, 0};
+        double[] initialValues = {1};
         double[] t_span = {0.0, 10.0};
         double stepSize = 0.01;
 
@@ -46,8 +46,7 @@ public class EulerSolver implements ODESolver {
         ODESystem odeSystem;
         try {
             odeSystem = odeParser.parse(new String[]{
-                    "y1' = y2",
-                    "y2' = -0.2 * y2 - y1"
+                    "y' = -2 * y"
             });
         } catch (ODEParser.ParseError e) {
             System.out.println(e.toString());

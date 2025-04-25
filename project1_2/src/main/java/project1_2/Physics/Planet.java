@@ -2,108 +2,96 @@ package project1_2.Physics;
 
 import java.util.*;
 
-public class Planet{
+public class Planet {
 
   private String name;
   private ArrayList<Double> coord = new ArrayList<>();
   private ArrayList<Double> speed = new ArrayList<>();
   private double mass;
-  //private final double G = 1.99356081 * Math.pow(10, -44);
   private final double G = 6.6743 * Math.pow(10, -20);
 
   public static void main(String[] args) {
-      String FileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC.csv";
-      CSVreader file = new CSVreader();
-      file.parser(FileName);
-      ArrayList<String> names = file.getName();
-      ArrayList<ArrayList<Double>> position = file.getCoord();
-      ArrayList<ArrayList<Double>> speed = file.getspeed();
-      ArrayList<Double> mass = file.getmass();
-      ArrayList<Planet> planets = new ArrayList<>();
-      
-      for(int i = 0; i<names.size(); i++){
-        planets.add(new Planet(names.get(i), position.get(i), speed.get(i), mass.get(i)));
-      }
-      //planets.get(3).Forces(planets);
+    // load initial conditions
+    String fileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC.csv";
+    ICReader reader = new ICReader();
+    reader.parser(fileName);
 
-  }
+    ArrayList<String> names               = reader.getName();
+    ArrayList<ArrayList<Double>> position = reader.getCoord();
+    ArrayList<ArrayList<Double>> speed    = reader.getspeed();
+    ArrayList<Double> mass                = reader.getmass();
 
-  public Planet (String name, ArrayList<Double> position, ArrayList<Double> speed, double mass){
-      this.name = name;
-      this.coord = position;
-      this.speed = speed;
-      this.mass = mass;
+    ArrayList<Planet> planets = new ArrayList<>();
+    for (int i = 0; i < names.size(); i++) {
+      planets.add(new Planet(names.get(i), position.get(i), speed.get(i), mass.get(i)));
+    }
+
+    // Example: print each planet’s name and mass
+    for (Planet p : planets) {
+      System.out.println(p.getName() + " mass = " + p.getmass());
+    }
   }
 
-  public String getName(){
-    return this.name;
+  public Planet(String name, ArrayList<Double> position, ArrayList<Double> speed, double mass) {
+    this.name = name;
+    this.coord = position;
+    this.speed = speed;
+    this.mass = mass;
   }
-  public ArrayList<Double> getCoord(){
-    return this.coord;
+
+  public String getName() {
+    return name;
   }
-  public ArrayList<Double> getspeed(){
-    return this.speed;
+  public ArrayList<Double> getCoord() {
+    return coord;
   }
-  public double getmass(){
-    return this.mass;
+  public ArrayList<Double> getspeed() {
+    return speed;
   }
-  public void setName(String Name){
-    this.name = Name;
+  public double getmass() {
+    return mass;
   }
-  public void setCoord(ArrayList<Double> Coord){
-    this.coord = Coord;
+  public void setName(String name) {
+    this.name = name;
   }
-  public void setspeed(ArrayList<Double> speed){
+  public void setCoord(ArrayList<Double> coord) {
+    this.coord = coord;
+  }
+  public void setspeed(ArrayList<Double> speed) {
     this.speed = speed;
   }
-  public void setmass(double Mass){
-    this.mass = Mass;
+  public void setmass(double mass) {
+    this.mass = mass;
   }
 
-  //forces of a planet in kN
-  public ArrayList<Double> Forces(ArrayList<ArrayList<Double>> coords, ArrayList<Double> masses){
+  public ArrayList<Double> Forces(ArrayList<Planet> planets) {
     ArrayList<Double> force = new ArrayList<>();
-    double Fx = 0.0,Fy = 0.0, Fz = 0.0; //init for forces
+    double Fx = 0, Fy = 0, Fz = 0;
 
-    for(int j = 0; j<masses.size();j++){
-      if (coords.get(j).get(0) == this.coord.get(0) && coords.get(j).get(1) == this.coord.get(1) && coords.get(j).get(2) == this.coord.get(2)) {
-        continue;
-      }
-      double m = G * this.mass * masses.get(j);
-      double x = this.coord.get(0) - coords.get(j).get(0);
-      double y = this.coord.get(1) - coords.get(j).get(1);
-      double z = this.coord.get(2) - coords.get(j).get(2);
-      double norm = Math.pow(Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2)), 3);
-      Fx += m*(x/norm);
-      Fy += m*(y/norm);
-      Fz += m*(z/norm);
+    for (Planet other : planets) {
+      if (other == this) continue;
+      double dx = coord.get(0) - other.coord.get(0);
+      double dy = coord.get(1) - other.coord.get(1);
+      double dz = coord.get(2) - other.coord.get(2);
+      double distCubed = Math.pow(Math.sqrt(dx*dx + dy*dy + dz*dz), 3);
+      double mprod = G * this.mass * other.mass;
+      Fx += -mprod * dx / distCubed;
+      Fy += -mprod * dy / distCubed;
+      Fz += -mprod * dz / distCubed;
     }
-    force.add(-Fx);
-    force.add(-Fy);
-    force.add(-Fz);
+
+    force.add(Fx);
+    force.add(Fy);
+    force.add(Fz);
     return force;
   }
-  public ArrayList<Double> Forces(ArrayList<Planet> planets){
-    ArrayList<ArrayList<Double>> coords = new ArrayList<>();
-    ArrayList<Double> masses = new ArrayList<>();
-    for(int i = 0; i<planets.size() ; i++){
-      coords.add(planets.get(i).getCoord());
-      masses.add(planets.get(i).getmass());
+
+  public ArrayList<Double> yDot(ArrayList<Planet> planets) {
+    ArrayList<Double> out = new ArrayList<>(speed);
+    ArrayList<Double> forces = Forces(planets);
+    for (double F : forces) {
+      out.add(F / mass);
     }
-    //System.out.println(this.Forces(coords, masses));
-    return this.Forces(coords, masses);
-  }
-  
-  public ArrayList<Double> yDot(ArrayList<Planet> planets){
-    ArrayList<Double> forces = this.Forces(planets);
-    ArrayList<Double> yDot = new ArrayList<>();
-    for(int i = 0 ; i<this.speed.size(); i++){
-      yDot.add(this.speed.get(i));
-    }
-    for(int i = 0; i<forces.size();i++){
-      yDot.add(forces.get(i)/this.mass);
-    }
-    return yDot;
+    return out;
   }
 }
-
