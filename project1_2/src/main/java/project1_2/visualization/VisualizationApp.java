@@ -31,7 +31,7 @@ public class VisualizationApp extends App {
     private int currentFrame = 0;
 
     // Planet entities
-    private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, uranus, neptune;
+    private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, titan, uranus, neptune;
 
     public VisualizationApp() {
         super("Solar system RK4", 1280, 720);
@@ -52,6 +52,7 @@ public class VisualizationApp extends App {
         TexturedModel marsModel    = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("mars")));
         TexturedModel jupModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("jupiter")));
         TexturedModel satModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("saturn")));
+        TexturedModel titanModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("titan")));
         TexturedModel uraModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("uranus")));
         TexturedModel nepModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("neptune")));
 
@@ -64,13 +65,14 @@ public class VisualizationApp extends App {
         mars    = spawn(scene, marsModel);
         jupiter = spawn(scene, jupModel);
         saturn  = spawn(scene, satModel);
+        titan   = spawn(scene, titanModel);
         uranus  = spawn(scene, uraModel);
         neptune = spawn(scene, nepModel);
 
         // 3) load the RK4 CSV
         csv = new CSVreader();
         try {
-            csv.parse("project1_2/src/main/java/project1_2/Physics/rk4_output.csv");
+            csv.parse("C:\\Users\\slauwn\\Desktop\\UM\\p1-2\\Code\\new\\project1-2\\rk4_output.csv");
         } catch (IOException e) {
             throw new RuntimeException("Failed to load rk4_output.csv", e);
         }
@@ -132,6 +134,7 @@ public class VisualizationApp extends App {
         placeScaled(mars,    row, "Mars_x",    "Mars_y",    "Mars_z",    sx, sy, sz);
         placeScaled(jupiter, row, "Jupiter_x", "Jupiter_y", "Jupiter_z", sx, sy, sz);
         placeScaled(saturn,  row, "Saturn_x",  "Saturn_y",  "Saturn_z",  sx, sy, sz);
+        placeScaled(titan,   row, "Titan_x",   "Titan_y",   "Titan_z",   sx, sy, sz);
         placeScaled(uranus,  row, "Uranus_x",  "Uranus_y",  "Uranus_z",  sx, sy, sz);
         placeScaled(neptune, row, "Neptune_x", "Neptune_y", "Neptune_z", sx, sy, sz);
     }
