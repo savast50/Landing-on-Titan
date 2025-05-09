@@ -1,6 +1,12 @@
 package project1_2.visualization;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.joml.Vector3f;
+
 import project1_2.Physics.CSVreader;
 import project1_2.engine.App;
 import project1_2.engine.Loader;
@@ -13,14 +19,6 @@ import project1_2.engine.render.ModelData;
 import project1_2.engine.render.TexturedModel;
 import project1_2.engine.textures.ModelTexture;
 
-
-
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 public class VisualizationApp extends App {
     private static final float VISUAL_SCALE = 1e-7f;
     private static final float SIMULATION_SPEED = 5000f;
@@ -32,6 +30,8 @@ public class VisualizationApp extends App {
 
     // Planet entities
     private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, titan, uranus, neptune;
+    // Probe entity
+    private Entity probeEntity;
 
     public VisualizationApp() {
         super("Solar system RK4", 1280, 720);
@@ -55,6 +55,7 @@ public class VisualizationApp extends App {
         TexturedModel titanModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("titan")));
         TexturedModel uraModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("uranus")));
         TexturedModel nepModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("neptune")));
+        TexturedModel probeModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("red"))); // Probe texture
 
         // 2) spawn all planets
         sun     = spawn(scene, sunModel);
@@ -68,11 +69,13 @@ public class VisualizationApp extends App {
         titan   = spawn(scene, titanModel);
         uranus  = spawn(scene, uraModel);
         neptune = spawn(scene, nepModel);
+        probeEntity = spawn(scene, probeModel); // Spawn probe
+        probeEntity.transform().setScale(new Vector3f(0.3f, 0.3f, 0.3f)); // Make probe smaller
 
         // 3) load the RK4 CSV
         csv = new CSVreader();
         try {
-            csv.parse("rk4_output.csv");
+            csv.parse("rk4_output_refactored_test.csv");
         } catch (IOException e) {
             throw new RuntimeException("Failed to load rk4_output.csv", e);
         }
@@ -137,6 +140,10 @@ public class VisualizationApp extends App {
         placeScaled(titan,   row, "Titan_x",   "Titan_y",   "Titan_z",   sx, sy, sz);
         placeScaled(uranus,  row, "Uranus_x",  "Uranus_y",  "Uranus_z",  sx, sy, sz);
         placeScaled(neptune, row, "Neptune_x", "Neptune_y", "Neptune_z", sx, sy, sz);
+        // Update probe position
+        if (colIndex.containsKey("Probe_x")) { // Check if probe data exists
+            placeScaled(probeEntity, row, "Probe_x", "Probe_y", "Probe_z", sx, sy, sz);
+        }
     }
 
     /** Factor out the recenter+scale logic */

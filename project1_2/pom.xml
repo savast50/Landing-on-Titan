@@ -32,10 +32,9 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <dependencies>
 	<!-- UI -->
-    <dependency>
+    <dependencies>
+	<dependency>
         <groupId>io.github.spair</groupId>
         <artifactId>imgui-java-binding</artifactId>
         <version>${imgui.java.version}</version>
@@ -371,6 +370,6 @@
 		<artifactId>lwjgl-zstd</artifactId>
 		<classifier>${lwjgl.natives}</classifier>
 	</dependency>        
-    </dependencies>
+	</dependencies>
 
 </project>
