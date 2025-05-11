@@ -7,11 +7,10 @@ public class StaticShader extends ShaderProgram{
     private static final String VERTEX_FILE = "project1_2/src/main/java/project1_2/engine/shaders/vert.txt";
     private static final String FRAGMENT_FILE = "project1_2/src/main/java/project1_2/engine/shaders/frag.txt";
 
-    private int locationTransformationMatrix;
-    private int locationProjectionMatrix;
-    private int locationViewMatrix;
-
-    private int locationColor;
+    protected int locationTransformationMatrix;
+    protected int locationProjectionMatrix;
+    protected int locationViewMatrix;
+    protected int locationColor;
 
     public StaticShader(){
         super(VERTEX_FILE, FRAGMENT_FILE);

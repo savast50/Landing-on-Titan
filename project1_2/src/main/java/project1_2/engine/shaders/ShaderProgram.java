@@ -74,7 +74,7 @@ public abstract class ShaderProgram {
         GL20.glUniformMatrix4fv(location, false, matrixBuffer);
     }
 
-    private static int loadShader(String file, int type) {
+    protected static int loadShader(String file, int type) {
         String shaderSource;
         try{
             shaderSource = Files.readString(Path.of(file));

@@ -19,10 +19,12 @@ public class OBJLoader {
         try{
             fr = new FileReader(new File("res/"+fileName+".obj"));
         }
-        catch (FileNotFoundException e){
-            System.err.println("Couldn't load file!");
+        catch (FileNotFoundException e) {
+            System.err.println("Couldn't load file: " + fileName);
             e.printStackTrace();
+            return null; // <- This is the important part
         }
+
         BufferedReader reader = new BufferedReader(fr);
         String line;
         List<Vector3f> vertices = new ArrayList<>();
