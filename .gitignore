@@ -11,3 +11,5 @@ out/
 *.swp
 *~
 *.class
+
+.fake
