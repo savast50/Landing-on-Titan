@@ -126,7 +126,7 @@ public class VisualizationApp extends App {
 
         float time = gui.getTime();
         int currentFrame = (int)(time * csv.getRows().size());
-        currentFrame = Math.clamp(currentFrame, 0, csv.getRows().size() - 1);
+        currentFrame = clamp(currentFrame, 0, csv.getRows().size() - 1);
 
         double[] row = csv.getRows().get(currentFrame);
 
@@ -156,6 +156,15 @@ public class VisualizationApp extends App {
         float y = ((float)row[colIndex.get(yCol)] - sy) * VISUAL_SCALE;
         float z = ((float)row[colIndex.get(zCol)] - sz) * VISUAL_SCALE;
         e.transform().setTranslation(new Vector3f(x, y, z));
+    }
+    int clamp(int v, int min, int max){
+        if (v < min){
+            v = min;
+        }
+        if (v > max){
+            v = max;
+        }
+        return v;
     }
 
     @Override
