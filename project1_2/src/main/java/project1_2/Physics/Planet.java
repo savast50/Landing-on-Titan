@@ -9,6 +9,7 @@ public class Planet {
   private ArrayList<Double> speed = new ArrayList<>();
   private double mass;
   private final double G = 6.6743 * Math.pow(10, -20);
+  private ArrayList<ArrayList<Double>> traj = new ArrayList<>();
 
   public static void main(String[] args) {
     // load initial conditions
@@ -37,6 +38,7 @@ public class Planet {
     this.coord = position;
     this.speed = speed;
     this.mass = mass;
+    this.traj.add(position);
   }
 
   public String getName() {
@@ -51,10 +53,14 @@ public class Planet {
   public double getmass() {
     return mass;
   }
+  public ArrayList<ArrayList<Double>> getTraj(){
+    return traj;
+  }
   public void setName(String name) {
     this.name = name;
   }
   public void setCoord(ArrayList<Double> coord) {
+    this.traj.add(coord);
     this.coord = coord;
   }
   public void setspeed(ArrayList<Double> speed) {
@@ -63,7 +69,10 @@ public class Planet {
   public void setmass(double mass) {
     this.mass = mass;
   }
-
+  public void setTraj(ArrayList<ArrayList<Double>> traj){
+    this.traj = traj;
+  }
+  
   public ArrayList<Double> Forces(ArrayList<Planet> planets) {
     ArrayList<Double> force = new ArrayList<>();
     double Fx = 0, Fy = 0, Fz = 0;

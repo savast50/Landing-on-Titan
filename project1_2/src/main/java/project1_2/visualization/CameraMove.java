@@ -32,6 +32,6 @@ public class CameraMove extends Component{
         if (Input.isKeyDown(GLFW_KEY_E)){
             translation.add(0,0.05f,0);
         }
-        transform.translate(translation.mul(Time.getDelta() * 100f));
+        transform.translate(translation.mul(Time.getDelta() * 10000f));
     }
 }

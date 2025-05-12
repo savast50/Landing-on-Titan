@@ -31,7 +31,7 @@ public class VisualizationApp extends App {
     private int currentFrame = 0;
 
     // Planet entities
-    private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, titan, uranus, neptune;
+    private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, titan, uranus, neptune, probe;
 
     public VisualizationApp() {
         super("Solar system RK4", 1280, 720);
@@ -43,6 +43,7 @@ public class VisualizationApp extends App {
         Scene scene = super.scene();
         Loader loader = super.loader();
         ModelData sphere = OBJLoader.loadOBJModel("sphere", loader);
+        ModelData monkey = OBJLoader.loadOBJModel("monkey", loader);
 
         TexturedModel sunModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("sun")));
         TexturedModel mercuryModel = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("mercury")));
@@ -55,6 +56,7 @@ public class VisualizationApp extends App {
         TexturedModel titanModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("titan")));
         TexturedModel uraModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("uranus")));
         TexturedModel nepModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("neptune")));
+        TexturedModel probeModel   = new TexturedModel(monkey, new ModelTexture(loader.loadJPGTexture("neptune")));
 
         // 2) spawn all planets
         sun     = spawn(scene, sunModel);
@@ -68,6 +70,7 @@ public class VisualizationApp extends App {
         titan   = spawn(scene, titanModel);
         uranus  = spawn(scene, uraModel);
         neptune = spawn(scene, nepModel);
+        probe   = spawn(scene, probeModel);
 
         // 3) load the RK4 CSV
         csv = new CSVreader();
@@ -137,6 +140,7 @@ public class VisualizationApp extends App {
         placeScaled(titan,   row, "Titan_x",   "Titan_y",   "Titan_z",   sx, sy, sz);
         placeScaled(uranus,  row, "Uranus_x",  "Uranus_y",  "Uranus_z",  sx, sy, sz);
         placeScaled(neptune, row, "Neptune_x", "Neptune_y", "Neptune_z", sx, sy, sz);
+        placeScaled(probe,   row, "Probe_x",   "Probe_y",   "Probe_z",   sx, sy, sz);
     }
 
     /** Factor out the recenter+scale logic */
