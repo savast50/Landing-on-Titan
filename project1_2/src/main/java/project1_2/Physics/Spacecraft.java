@@ -12,6 +12,7 @@ public class Spacecraft extends Equations{
     private double mass = 50000.0;
     private final double G = 6.6743 * Math.pow(10, -20);
     private ArrayList<Planet> planets = new ArrayList<>();
+    private ArrayList<ArrayList<Double>> traj = new ArrayList<>();
 
     public static void main(String[] args) {
         // 1) Load initial conditions
@@ -54,7 +55,7 @@ public class Spacecraft extends Equations{
         //System.out.println(planets.get(0).getTraj());
 
         // 4) optimization
-        double[] v = spacecraft.optimization(v0, 0.0001,0.9,0.999,2875);
+        double[] v = spacecraft.optimization(v0, 0.1,0.9,0.999,2875);
         for(int i = 0; i<6; i++){
             System.out.println("v: " + v[i]);
         }
@@ -67,6 +68,7 @@ public class Spacecraft extends Equations{
         this.step = step;
         this.coord = coord;
         this.speed = speed;
+        this.traj.add(coord);
     }
 
     public double[] optimization(double[] v0, double eta, double beta1, double beta2, double limit){ //eta is the learning rate  beta1 and beta2 are the 2 parameter for adam
@@ -91,7 +93,7 @@ public class Spacecraft extends Equations{
          
 
         for(int t = 1; cost>limit; t++) {
-            System.out.println("cost" + cost);
+            System.out.println("\n Cost at " + t + ": " + cost + "\n");
             gradient = Gradient(v, cost);
             //for(int i = 0; i<gradient.length;i++)
             //System.out.println(gradient[i]);
@@ -122,10 +124,10 @@ public class Spacecraft extends Equations{
             }
             cost = cost(v);
 
-            for(int i = 0; i<v0.length/2;i++){
-                 System.out.println("Coord " + i + ":" + (v[i]-earthCoord.get(i)));
-                 System.out.println("Speed " + i + ":" + (v[i+v0.length/2]-earthSpeed.get(i)) );
-            }
+            // for(int i = 0; i<v0.length/2;i++){
+            //     //  System.out.println("Coord " + i + ":" + (v[i]-earthCoord.get(i)));
+            //     //  System.out.println("Speed " + i + ":" + (v[i+v0.length/2]-earthSpeed.get(i)) );
+            // }
         }
         System.out.println("cost fianl: " + cost);
         return v;
@@ -146,15 +148,19 @@ public class Spacecraft extends Equations{
         return grad;
     }
 
-    private double cost(double[] v0){ // calculate ||x - x_titant|| - 2775
+    private double cost(double[] v0){ // calculate ||x - x_titant||
         double cost = 0.0;
         double min = 1e12;
 
         double years = 3600 * 24 * 365;
         double[] t_span = {0.0, 1 * years};
+        ArrayList<Double> init = traj.get(0);
+        this.traj = new ArrayList<>();
+        this.traj.add(init);
         ArrayList<Double>[] traj = solver.solve(v0, t_span, this.step, this);
         int length = traj[0].size();
         ArrayList<ArrayList<Double>> titanTraj = planets.get(8).getTraj();
+        
         //System.out.println(planets.get(8).getName());
         for(int j = length-1; j>0; j--){
             cost = 0.0;
@@ -165,10 +171,11 @@ public class Spacecraft extends Equations{
             cost = Math.sqrt(cost);
             //System.out.println("cost " + cost + " j " + j);
             if (cost>min) {
-                // for(int k = 1; k<4;k++){
-                //     System.out.println("coord probe: " + traj[k].get(j));
-                //     System.out.println("coord titan: " + titanTraj.get(j).get(k-1));
-                // }
+                //System.out.println("j: " + j);
+                //  for(int k = 1; k<4;k++){
+                //      System.out.println("coord probe: " + traj[k].get(j));
+                //      System.out.println("coord titan: " + titanTraj.get(j).get(k-1));
+                //  }
                 break;
             }
             min = cost;
@@ -178,7 +185,6 @@ public class Spacecraft extends Equations{
     }
 
     public double[] f(double t, double[] y) {
-        updatePos(y);
         double[] ydot = y.clone();
         ArrayList<Double> forces = Forces(planets, t, step);
         for(int i = 0; i<3;i++){
@@ -221,5 +227,6 @@ public class Spacecraft extends Equations{
             }
             this.speed = vel;
             this.coord = pos;
+            this.traj.add(pos);
     }
 }

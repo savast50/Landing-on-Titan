@@ -36,6 +36,7 @@ public class Equations {
         RK4Solver solver = new RK4Solver();
         double[] t_span = {0.0, 1 * years};
         ArrayList<Double>[] traj = solver.solve(y, t_span, 3 * minute, new Equations(planets));
+        System.out.println("\n here" + planets.get(8).getTraj().size());
 
         // 4) Debug output for trajectory size
         System.out.println("traj.length = " + traj.length);
@@ -59,7 +60,6 @@ public class Equations {
 
     /** RK4 derivative function: no more file I/O here! */
     public double[] f(double t, double[] y) {
-        updatePos(y);
         double[] ydot = y.clone();
         for (int i = 0; i < planets.size(); i++) {
             Planet p = planets.get(i);
