@@ -13,9 +13,6 @@ import project1_2.engine.render.ModelData;
 import project1_2.engine.render.TexturedModel;
 import project1_2.engine.textures.ModelTexture;
 
-
-
-
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -72,6 +69,20 @@ public class VisualizationApp extends App {
         neptune = spawn(scene, nepModel);
         probe   = spawn(scene, probeModel);
 
+        // 2b) set "realistic but not to scale" sizes (relative to Earth = 1.0f)
+        sun.transform().setScale(new Vector3f(4f, 4f, 4f));
+        mercury.transform().setScale(new Vector3f(0.38f, 0.38f, 0.38f));
+        venus.transform().setScale(new Vector3f(0.95f, 0.95f, 0.95f));
+        earth.transform().setScale(new Vector3f(1f, 1f, 1f));
+        moon.transform().setScale(new Vector3f(0.27f, 0.27f, 0.27f));
+        mars.transform().setScale(new Vector3f(0.53f, 0.53f, 0.53f));
+        jupiter.transform().setScale(new Vector3f(11f, 11f, 11f));
+        saturn.transform().setScale(new Vector3f(2.5f, 2.5f, 2.5f));
+        titan.transform().setScale(new Vector3f(0.4f, 0.4f, 0.4f));
+        uranus.transform().setScale(new Vector3f(4f, 4f, 4f));
+        neptune.transform().setScale(new Vector3f(3.9f, 3.9f, 3.9f));
+        probe.transform().setScale(new Vector3f(0.5f, 0.5f, 0.5f));
+
         // 3) load the RK4 CSV
         csv = new CSVreader();
         try {
@@ -88,8 +99,8 @@ public class VisualizationApp extends App {
 
         // 5) camera
         Entity cam = scene.spawn();
-        cam.addComponent(new Camera());       // your existing Camera component
-        cam.addComponent(new CameraMove());   // ← this gives you WASD/QE movement
+        cam.addComponent(new Camera());
+        cam.addComponent(new CameraMove());
         cam.transform().setTranslation(0, 0, 80);
     }
 
@@ -103,33 +114,27 @@ public class VisualizationApp extends App {
     public void update() {
         if (csv.getRows().isEmpty()) return;
 
-        // Wrap if we’ve reached the end
         if (currentFrame >= csv.getRows().size()) {
             currentFrame = 0;
         }
 
-        // How many steps to move this frame?
-        float delta = Time.getDelta();  // seconds since last frame
+        float delta = Time.getDelta();
         frameAccumulator += SIMULATION_SPEED * delta;
         int advance = (int) frameAccumulator;
         frameAccumulator -= advance;
         currentFrame = (currentFrame + advance) % csv.getRows().size();
         if (advance == 0) {
-            // ensure at least one step if SIMULATION_SPEED * delta < 1
             currentFrame = (currentFrame + 1) % csv.getRows().size();
         }
 
         double[] row = csv.getRows().get(currentFrame);
 
-        // Grab Sun’s real coords
         float sx = (float) row[colIndex.get("Sun_x")];
         float sy = (float) row[colIndex.get("Sun_y")];
         float sz = (float) row[colIndex.get("Sun_z")];
 
-        // Sun fixed at origin
         sun.transform().setTranslation(0f, 0f, 0f);
 
-        // Now place each planet relative to the Sun, scaled down
         placeScaled(mercury, row, "Mercury_x", "Mercury_y", "Mercury_z", sx, sy, sz);
         placeScaled(venus,   row, "Venus_x",   "Venus_y",   "Venus_z",   sx, sy, sz);
         placeScaled(earth,   row, "Earth_x",   "Earth_y",   "Earth_z",   sx, sy, sz);
@@ -143,26 +148,12 @@ public class VisualizationApp extends App {
         placeScaled(probe,   row, "Probe_x",   "Probe_y",   "Probe_z",   sx, sy, sz);
     }
 
-    /** Factor out the recenter+scale logic */
     private void placeScaled(Entity e, double[] row,
                              String xCol, String yCol, String zCol,
                              float sx, float sy, float sz) {
-        float x = (((float)row[colIndex.get(xCol)] - sx) * VISUAL_SCALE);
-        float y = (((float)row[colIndex.get(yCol)] - sy) * VISUAL_SCALE);
-        float z = (((float)row[colIndex.get(zCol)] - sz) * VISUAL_SCALE);
-        e.transform().setTranslation(new Vector3f(x, y, z));
-    }
-
-
-
-    /** Helper: set an entity’s transform from three named columns in the CSV */
-    private void apply(Entity e, double[] row,
-                       String timeCol, String xCol, String yCol, String zCol) {
-        // Note: we ignore the time column here, but you could read it if needed:
-        // float t = (float) row[colIndex.get(timeCol)];
-        float x = (float) row[colIndex.get(xCol)];
-        float y = (float) row[colIndex.get(yCol)];
-        float z = (float) row[colIndex.get(zCol)];
+        float x = ((float)row[colIndex.get(xCol)] - sx) * VISUAL_SCALE;
+        float y = ((float)row[colIndex.get(yCol)] - sy) * VISUAL_SCALE;
+        float z = ((float)row[colIndex.get(zCol)] - sz) * VISUAL_SCALE;
         e.transform().setTranslation(new Vector3f(x, y, z));
     }
 
