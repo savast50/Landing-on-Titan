@@ -1,6 +1,8 @@
 package project1_2.visualization;
 
 import org.joml.Vector3f;
+
+import imgui.ImGui;
 import project1_2.Physics.CSVreader;
 import project1_2.engine.App;
 import project1_2.engine.Loader;
@@ -20,8 +22,6 @@ import java.util.Map;
 
 public class VisualizationApp extends App {
     private static final float VISUAL_SCALE = 1e-7f;
-    private static final float SIMULATION_SPEED = 5000f;
-    private float frameAccumulator = 0f;
 
     private CSVreader csv;                     // header-aware reader
     private Map<String,Integer> colIndex;      // maps "Earth_x" → column index
@@ -30,8 +30,13 @@ public class VisualizationApp extends App {
     // Planet entities
     private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, titan, uranus, neptune, probe;
 
+    //UI
+    private Gui gui;
+
     public VisualizationApp() {
         super("Solar system RK4", 1280, 720);
+        this.gui = new Gui();
+        this.ui().setImguiLayer(gui);
     }
 
     @Override
@@ -100,8 +105,9 @@ public class VisualizationApp extends App {
         // 5) camera
         Entity cam = scene.spawn();
         cam.addComponent(new Camera());
-        cam.addComponent(new CameraMove());
+        cam.addComponent(new CameraMove(gui));
         cam.transform().setTranslation(0, 0, 80);
+
     }
 
     private Entity spawn(Scene scene, TexturedModel model) {
@@ -118,14 +124,9 @@ public class VisualizationApp extends App {
             currentFrame = 0;
         }
 
-        float delta = Time.getDelta();
-        frameAccumulator += SIMULATION_SPEED * delta;
-        int advance = (int) frameAccumulator;
-        frameAccumulator -= advance;
-        currentFrame = (currentFrame + advance) % csv.getRows().size();
-        if (advance == 0) {
-            currentFrame = (currentFrame + 1) % csv.getRows().size();
-        }
+        float time = gui.getTime();
+        int currentFrame = (int)(time * csv.getRows().size());
+        currentFrame = Math.clamp(currentFrame, 0, csv.getRows().size() - 1);
 
         double[] row = csv.getRows().get(currentFrame);
 

@@ -10,6 +10,13 @@ import static org.lwjgl.glfw.GLFW.*;
 import org.joml.Vector3f;
 
 public class CameraMove extends Component{
+    private Gui gui;
+    public CameraMove(){
+        this.gui = null;
+    }
+    public CameraMove(Gui gui){
+        this.gui = gui;
+    }
     @Override
     public void update(){
         Transform transform = this.getParentEntity().transform();
@@ -32,6 +39,6 @@ public class CameraMove extends Component{
         if (Input.isKeyDown(GLFW_KEY_E)){
             translation.add(0,0.05f,0);
         }
-        transform.translate(translation.mul(Time.getDelta() * 10000f));
+        transform.translate(translation.mul(Time.getDelta() * 10000f * gui.getCameraMoveSpeed()));
     }
 }
