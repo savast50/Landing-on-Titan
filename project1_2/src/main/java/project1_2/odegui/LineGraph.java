@@ -12,6 +12,7 @@ import javax.swing.JPanel;
 
 public class LineGraph extends JPanel{
     private List<List<DoublePoint>> lines = new ArrayList<>();
+    private boolean loglogEnabled = false;
 
     Color[] variableColors = new Color[0];
     boolean[] variableVisibility = new boolean[0];
@@ -33,9 +34,6 @@ public class LineGraph extends JPanel{
             this.x = x;
             this.y = y;
         }
-    }
-    public LineGraph() {
-
     }
     public void clear(){
         lines.clear();
@@ -60,12 +58,22 @@ public class LineGraph extends JPanel{
             addSingleVar(data, i-1);
         }
     }
+    public void setLoglog(boolean enabled){
+        loglogEnabled = enabled;
+    }
     public void addSingleVar(ArrayList<Double>[] data, int variableId){
         List<DoublePoint> line = new ArrayList<>();
         int pointsLen = data[0].size();
         for (int i = 0; i < pointsLen; i++){
             double t = data[0].get(i);
             double y = data[variableId+1].get(i);
+            if (loglogEnabled){
+                if (t <= 0 || y <= 0){
+                    continue;
+                }
+                t = Math.log(t);
+                y = Math.log(y);
+            }
             tMin = Math.min(tMin, t);
             tMax = Math.max(tMax, t);
             yMin = Math.min(yMin, y);
@@ -99,8 +107,10 @@ public class LineGraph extends JPanel{
         double yScale = yMax - yMin;
 
         for (int i = 0; i < lines.size(); i++) {
-            if (!variableVisibility[i]){
-                continue;
+            if (i < variableVisibility.length){
+                if (!variableVisibility[i]){
+                    continue;
+                }
             }
 
             List<DoublePoint> line = lines.get(i);
@@ -111,7 +121,11 @@ public class LineGraph extends JPanel{
                 int scaledY = height - (int) ((point.y - yMin) / yScale * (double) (height - margin * 2)) - margin;
                 scaledPoints.add(new Point(scaledX, scaledY));
             }
-            g.setColor(variableColors[i]);
+            Color col = Color.BLACK;
+            if (i < variableColors.length){
+                col = variableColors[i];
+            }
+            g.setColor(col);
             g2d.setStroke(new BasicStroke(2));
             for (int j = 1; j < scaledPoints.size(); j++) {
                 Point p1 = scaledPoints.get(j - 1);

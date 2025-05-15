@@ -10,6 +10,7 @@ import project1_2.odesolver.EulerSolver;
 import project1_2.odesolver.HeunSolver;
 import project1_2.odesolver.ODEParser;
 import project1_2.odesolver.ODEParser.ParseError;
+import project1_2.odesolver.ODESystem.Function;
 import project1_2.odesolver.ODESolver;
 import project1_2.odesolver.ODESystem;
 import project1_2.odesolver.RK4Solver;
@@ -47,6 +48,7 @@ App {
     JFormattedTextField timeStartField;
     JFormattedTextField timeEndField;
     JFormattedTextField timeStepField;
+    JTextField analyticSolutionTextField;
     JButton updateBtn;
 
     JPanel outputPanel;
@@ -57,6 +59,7 @@ App {
     ArrayList<JButton> graphSettingsColor = new ArrayList<>();
 
     ODESystem system = null;
+    Function analyticFn = null;
     boolean isSystemLoaded = false;
 
     LineGraph lineGraph;
@@ -142,8 +145,22 @@ App {
         graphSettingsColor.clear();
         graphSettingsPanel.removeAll();
         if (system != null){
-            String[] varNames = system.getVariableNames();
+            JToggleButton loglogButton = new JToggleButton("LogLogPlot: disabled");
+            loglogButton.setSelected(true);
+            loglogButton.addItemListener(e -> {
+                if (loglogButton.isSelected()) {
+                    loglogButton.setText("LogLogPlot: disabled");
+                    lineGraph.setLoglog(false);
+                } else {
+                    loglogButton.setText("LogLogPlot: enabled");
+                    lineGraph.setLoglog(true);
+                }
+            });
+            graphSettingsPanel.add(loglogButton);
 
+
+
+            String[] varNames = system.getVariableNames();
             for (int i = 0; i < varNames.length; i++){
 
                 JButton visButton = new JButton("👁");
@@ -271,6 +288,18 @@ App {
             }
             oText += ".\n";
         }
+        if (analyticFn != null){
+            ArrayList<Double>[] result = new ArrayList[2];
+            result[0] = new ArrayList<>();
+            result[1] = new ArrayList<>();
+            double t = t_span[0];
+            while (t < t_span[1]){
+                result[0].add(t);
+                result[1].add(analyticFn.eval(t, new double[]{}));
+                t += stepSize;
+            }
+            lineGraph.addSingleVar(result, 0);
+        }
         updateOutputText(oText);
     }
     Integer getSelectedVariable(){
@@ -394,11 +423,29 @@ App {
             box.add(timeStepField);
             optionsPanel.add(box);
         }
+        {
+            JLabel analyticSolutionLabel = new JLabel("Analytical solution:");
+            analyticSolutionTextField = new JTextField(20);
+            analyticSolutionTextField.setMaximumSize(new Dimension(1000, 22));
+            optionsPanel.add(analyticSolutionLabel);
+            optionsPanel.add(analyticSolutionTextField);
+        }
         updateBtn = new JButton("Update");
         updateBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         updateBtn.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e){
+                String analyticSolution = analyticSolutionTextField.getText();
+                if (analyticSolution != null && !analyticSolution.trim().isEmpty()) {
+                    ODEParser parser = new ODEParser();
+                    try{
+                        analyticFn = parser.parseAnalyticSolution(analyticSolution);
+                    }
+                    catch (ParseError parseError){
+                        analyticFn = null;
+                        JOptionPane.showMessageDialog(null, parseError.toString(), "Error!", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
                 solve();
             }
         });
