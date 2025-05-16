@@ -14,6 +14,7 @@ public class Gui implements ImGuiLayer{
     private boolean isPlaying = false;
     private float[] playSpeed = new float[]{0.01f};
     private float[] cameraMoveSpeed = new float[]{1f};
+    private float[] planetScale = new float[]{1f};
 
     public void imgui() {
         ImGui.setNextWindowSize(300,300, ImGuiCond.FirstUseEver);
@@ -27,6 +28,7 @@ public class Gui implements ImGuiLayer{
         ImGui.sameLine();
         ImGui.sliderFloat("Simulation speed", playSpeed, 0.001f, 1f);
         ImGui.sliderFloat("Camera move speed", cameraMoveSpeed, 0.01f, 5f);
+        ImGui.sliderFloat("Planet scale", planetScale, 0.01f, 1f);
         ImGui.end();
         if (isPlaying) {
             float deltaTime = Time.getDelta();
@@ -52,5 +54,8 @@ public class Gui implements ImGuiLayer{
     }
     public float getCameraMoveSpeed(){
         return this.cameraMoveSpeed[0];
+    }
+    public float getPlanetScale(){
+        return this.planetScale[0];
     }
 }
