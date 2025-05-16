@@ -145,6 +145,7 @@ App {
         graphSettingsColor.clear();
         graphSettingsPanel.removeAll();
         if (system != null){
+            /*
             JToggleButton loglogButton = new JToggleButton("LogLogPlot: disabled");
             loglogButton.setSelected(true);
             loglogButton.addItemListener(e -> {
@@ -157,7 +158,7 @@ App {
                 }
             });
             graphSettingsPanel.add(loglogButton);
-
+            */
 
 
             String[] varNames = system.getVariableNames();
