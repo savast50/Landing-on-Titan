@@ -28,6 +28,13 @@ public class ODEParser {
             return "Error in equation # " + (eqID+1) + ": " + message;
         }
     }
+    public Function parseAnalyticSolution(String str) throws ParseError{
+        odeSystem = new ODESystem();
+        Token[] tokens = tokenize(str);
+        ShuntingYard shuntingYard = new ShuntingYard();
+        Token[] rpnTokens = shuntingYard.toRPN(tokens, 0);
+        return buildAST(rpnTokens, 0);
+    }
     public ODESystem parse(String[] strs) throws ParseError{
         variables.clear();
         parameters.clear();
@@ -179,6 +186,18 @@ public class ODEParser {
                 else if (token.getValue().equals("sqrt")){
                     stack.push(ast.new UOperator(expr, UOperator.Type.SQRT));
                 }
+                else if (token.getValue().equals("exp")){
+                    stack.push(ast.new UOperator(expr, UOperator.Type.EXP));
+                }
+                else if (token.getValue().equals("sin")){
+                    stack.push(ast.new UOperator(expr, UOperator.Type.SIN));
+                }
+                else if (token.getValue().equals("cos")){
+                    stack.push(ast.new UOperator(expr, UOperator.Type.COS));
+                }
+                else if (token.getValue().equals("log")){
+                    stack.push(ast.new UOperator(expr, UOperator.Type.LOG));
+                }
             }
         }
         if (stack.size() != 1){
@@ -251,7 +270,7 @@ public class ODEParser {
                 tokens.add(new Token(Token.Type.NUM, str));
             } 
             catch (NumberFormatException e) {
-                if (str.equals("abs") || str.equals("sqrt")){
+                if (str.equals("abs") || str.equals("sqrt") || str.equals("exp")|| str.equals("sin")|| str.equals("cos")|| str.equals("log")){
                     tokens.add(new Token(Token.Type.FUNCTION, str));
                 }
                 else{
@@ -313,6 +332,7 @@ public class ODEParser {
                 case "cos":
                 case "abs":
                 case "log":
+                case "exp":
                     return 4;
                 default:
                     return 0;
