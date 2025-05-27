@@ -2,6 +2,8 @@ package project1_2.Physics;
 
 import java.io.File;
 import java.util.*;
+
+import project1_2.odesolver.EulerSolver;
 import project1_2.odesolver.RK4Solver;
 
 
@@ -33,7 +35,9 @@ public class Equations {
         // 3) Solve with RK4
         double years = 3600 * 24 * 365;
         double minute = 60;
-        RK4Solver solver = new RK4Solver();
+        //RK4Solver solver = new RK4Solver();
+        EulerSolver solver = new EulerSolver();
+        //HeunSolver solver = new HeunSolver();
         double[] t_span = {0.0, 1 * years};
         ArrayList<Double>[] traj = solver.solve(y, t_span, 3 * minute, new Equations(planets));
         System.out.println("\n here" + planets.get(8).getTraj().size());

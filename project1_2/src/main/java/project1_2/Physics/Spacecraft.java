@@ -2,6 +2,8 @@ package project1_2.Physics;
 
 import java.util.ArrayList;
 
+import project1_2.odesolver.EulerSolver;
+import project1_2.odesolver.HeunSolver;
 import project1_2.odesolver.RK4Solver;
 
 public class Spacecraft extends Equations{
@@ -49,7 +51,9 @@ public class Spacecraft extends Equations{
             v0[i+ block/2] = speed.get(names.size()-1).get(i);
         }
 
-        RK4Solver solver = new RK4Solver();
+        //RK4Solver solver = new RK4Solver();
+        EulerSolver solver = new EulerSolver();
+        //HeunSolver solver = new HeunSolver();
         double[] t_span = {0.0, 1 * years};
         ArrayList<Double>[] traj = solver.solve(y, t_span, 3 * minute, new Equations(planets));
         //System.out.println(planets.get(0).getTraj());
