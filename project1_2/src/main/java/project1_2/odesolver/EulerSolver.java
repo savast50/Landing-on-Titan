@@ -19,7 +19,7 @@ public class EulerSolver implements ODESolver {
 
         double t = t_start;
 
-        while (t < t_stop) {
+        while (t <= t_stop) {
             res[0].add(t);
             for (int i = 0; i < variablesLen; i++) {
                 res[i + 1].add(y[i]);

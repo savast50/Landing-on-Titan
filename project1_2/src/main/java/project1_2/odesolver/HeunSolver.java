@@ -7,6 +7,7 @@ public class HeunSolver implements ODESolver{
     double f(double t, double y){
         return -2 * y;
     }
+
     @Override
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations){
         int variablesLen = initialValues.length;
