@@ -127,6 +127,10 @@ public class ODESystem {
                 SQRT,
                 ABS,
                 NEG,
+                EXP,
+                SIN,
+                COS,
+                LOG,
             }
             public UOperator(Expr expr, Type type){
                 this.expr = expr;
@@ -141,6 +145,21 @@ public class ODESystem {
                         return Math.abs(expr.eval(t, y));
                     case NEG:
                         return -expr.eval(t, y);
+                    case EXP:
+                        return Math.exp(expr.eval(t,y));
+                    case SIN:
+                        return Math.sin(expr.eval(t,y));
+                    case COS:
+                        return Math.cos(expr.eval(t,y));
+                    case LOG:{
+                        double a = expr.eval(t, y);
+                        if (a > 0){
+                            return Math.log(a);
+                        }
+                        else{
+                            return 0;
+                        }
+                    }
                     default:
                         throw new UnsupportedOperationException();
                 }

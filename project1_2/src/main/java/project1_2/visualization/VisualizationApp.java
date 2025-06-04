@@ -75,18 +75,7 @@ public class VisualizationApp extends App {
         probe   = spawn(scene, probeModel);
 
         // 2b) set "realistic but not to scale" sizes (relative to Earth = 1.0f)
-        sun.transform().setScale(new Vector3f(4f, 4f, 4f));
-        mercury.transform().setScale(new Vector3f(0.38f, 0.38f, 0.38f));
-        venus.transform().setScale(new Vector3f(0.95f, 0.95f, 0.95f));
-        earth.transform().setScale(new Vector3f(1f, 1f, 1f));
-        moon.transform().setScale(new Vector3f(0.27f, 0.27f, 0.27f));
-        mars.transform().setScale(new Vector3f(0.53f, 0.53f, 0.53f));
-        jupiter.transform().setScale(new Vector3f(11f, 11f, 11f));
-        saturn.transform().setScale(new Vector3f(2.5f, 2.5f, 2.5f));
-        titan.transform().setScale(new Vector3f(0.4f, 0.4f, 0.4f));
-        uranus.transform().setScale(new Vector3f(4f, 4f, 4f));
-        neptune.transform().setScale(new Vector3f(3.9f, 3.9f, 3.9f));
-        probe.transform().setScale(new Vector3f(0.5f, 0.5f, 0.5f));
+        scalePlanets();
 
         // 3) load the RK4 CSV
         csv = new CSVreader();
@@ -147,6 +136,23 @@ public class VisualizationApp extends App {
         placeScaled(uranus,  row, "Uranus_x",  "Uranus_y",  "Uranus_z",  sx, sy, sz);
         placeScaled(neptune, row, "Neptune_x", "Neptune_y", "Neptune_z", sx, sy, sz);
         placeScaled(probe,   row, "Probe_x",   "Probe_y",   "Probe_z",   sx, sy, sz);
+        
+        scalePlanets();
+    }
+    private void scalePlanets(){
+        float s = gui.getPlanetScale();
+        sun.transform().setScale(new Vector3f(4f, 4f, 4f).mul(s));
+        mercury.transform().setScale(new Vector3f(0.38f, 0.38f, 0.38f).mul(s));
+        venus.transform().setScale(new Vector3f(0.95f, 0.95f, 0.95f).mul(s));
+        earth.transform().setScale(new Vector3f(1f, 1f, 1f).mul(s));
+        moon.transform().setScale(new Vector3f(0.27f, 0.27f, 0.27f).mul(s));
+        mars.transform().setScale(new Vector3f(0.53f, 0.53f, 0.53f).mul(s));
+        jupiter.transform().setScale(new Vector3f(11f, 11f, 11f).mul(s));
+        saturn.transform().setScale(new Vector3f(2.5f, 2.5f, 2.5f).mul(s));
+        titan.transform().setScale(new Vector3f(0.4f, 0.4f, 0.4f).mul(s));
+        uranus.transform().setScale(new Vector3f(4f, 4f, 4f).mul(s));
+        neptune.transform().setScale(new Vector3f(3.9f, 3.9f, 3.9f).mul(s));
+        probe.transform().setScale(new Vector3f(0.5f, 0.5f, 0.5f).mul(s));
     }
 
     private void placeScaled(Entity e, double[] row,

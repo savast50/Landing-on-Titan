@@ -1,7 +1,6 @@
 package project1_2.odesolver;
 
 import java.util.ArrayList;
-
 import project1_2.Physics.Equations;
 import project1_2.odesolver.ODESystem.Function;
 
@@ -9,6 +8,7 @@ public class HeunSolver implements ODESolver{
     double f(double t, double y){
         return -2 * y;
     }
+
     @Override
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations){
         int variablesLen = initialValues.length;
@@ -89,6 +89,7 @@ public class HeunSolver implements ODESolver{
         
         return res;
     }
+
     public static void main(String[] args){
         double[] initialValues = {1};
         double[] t_span = {0.0 , 10000.0};
