@@ -1,7 +1,6 @@
 package project1_2.odesolver;
 
 import java.util.ArrayList;
-
 import project1_2.Physics.Equations;
 import project1_2.odesolver.ODESystem.Function;
 
@@ -50,7 +49,6 @@ public class HeunSolver implements ODESolver{
 
         return res;
     }
-
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, Equations systemOfEquations){
         int variablesLen = initialValues.length;
         double[] y = initialValues.clone();
@@ -85,12 +83,13 @@ public class HeunSolver implements ODESolver{
             for (int i = 0; i < variablesLen; i++) {
                 y[i] = y[i] + (stepSize / 2) * (f1[i] + f2[i]);
             }
-            t += stepSize; 
-            systemOfEquations.updatePos(y);
+            t += stepSize;
+            systemOfEquations.updatePos(y); 
         }
-
+        
         return res;
     }
+
     public static void main(String[] args){
         double[] initialValues = {1};
         double[] t_span = {0.0 , 10000.0};
