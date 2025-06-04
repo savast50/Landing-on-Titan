@@ -73,9 +73,6 @@ public class RK4Solver implements ODESolver{
         double[] k1, k2, k3, k4, tmp;
 
         while( t < t_stop) {
-            res[0].add(t);
-            for(int i = 0; i < varLength; i++)
-                res[i+1].add(X[i]);
    
             k1 = systemOfEquations.f(t, X);
             tmp = MultVec(h/2., k1);
@@ -90,6 +87,9 @@ public class RK4Solver implements ODESolver{
             tmp = AddVec(tmp, MultVec(2., k3));
             tmp = MultVec(h/6., tmp);
             X = AddVec(X, tmp);
+            res[0].add(t);
+                for(int i = 0; i < varLength; i++)
+                    res[i+1].add(X[i]);
             t += h;
             systemOfEquations.updatePos(X);
         }
