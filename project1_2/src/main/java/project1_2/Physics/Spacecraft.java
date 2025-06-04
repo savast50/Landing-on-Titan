@@ -53,8 +53,8 @@ public class Spacecraft extends Equations{
             v0[i+ block/2] = speed.get(names.size()-1).get(i);
         }
 
-        //RK4Solver solver = new RK4Solver();
-        EulerSolver solver = new EulerSolver();
+        RK4Solver solver = new RK4Solver();
+        //EulerSolver solver = new EulerSolver();
         //HeunSolver solver = new HeunSolver();
         double[] t_span = {0.0, 1 * years};
         ArrayList<Double>[] traj = solver.solve(y, t_span, 24 * minute, new Equations(planets));
