@@ -15,10 +15,10 @@ import project1_2.engine.entities.Entity;
 import project1_2.engine.shaders.StaticShader;
 
 public class Renderer {
+    
+    public Renderer(){
 
-    public Renderer() {
-    // Leave empty or initialize minimal stuff if needed
-}
+    }
 
     private static final float FOV = 70;
     private static final float NEAR_PLANE = 0.1f;
@@ -96,5 +96,9 @@ public class Renderer {
         shader.start();
         shader.loadProjectionMatrix(projectionMatrix);
         shader.stop();
+    }
+
+    public Matrix4f getProjectionMatrix(){
+        return this.projectionMatrix;
     }
 }

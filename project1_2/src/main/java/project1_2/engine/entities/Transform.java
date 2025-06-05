@@ -66,6 +66,12 @@ public class Transform extends Component{
         this.rotation.getEulerAnglesXYZ(eulerAngles);
         return eulerAngles;
     }
+    public Vector3f getForward(){
+        Vector3f defaultForward = new Vector3f(0,0,-1);
+        Vector3f forward = new Vector3f();
+        rotation.transform(defaultForward, forward);
+        return forward.normalize();
+    }
     //Scale
     public void setScale(Vector3f scale){
         this.scale = scale;

@@ -25,7 +25,9 @@ public abstract class App {
     public void run(){
         this.start();
         ui.start();
+        Input.setupScrollCallback();
 		while(!WindowManager.shouldClose()){
+            Input.resetScroll();
             Time.update();
             scene.update();
             this.update();
@@ -51,6 +53,9 @@ public abstract class App {
     }
     public UI ui(){
         return this.ui;
+    }
+    public Renderer renderer(){
+        return this.renderer;
     }
     public abstract void start();
     public abstract void update();
