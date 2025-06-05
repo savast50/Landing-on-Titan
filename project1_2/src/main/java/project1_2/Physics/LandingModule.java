@@ -21,29 +21,41 @@ public class LandingModule {
     }
 
     public void update(double thrust, double torque, double dt) {
-        thrust = Math.min(thrust, MAX_THRUST);
+    thrust = Math.min(thrust, MAX_THRUST);
 
-        // motion eqs
-        double ax = thrust * Math.sin(theta);
-        double ay = thrust * Math.cos(theta) - GRAVITY;
-        double alpha = torque;  // angular acceleration
+    // motion eqs
+    double ax = thrust * Math.sin(theta);
+    double ay = thrust * Math.cos(theta) - GRAVITY;
+    double alpha = torque;  // angular acceleration
 
-        // integration
-        vx += ax * dt;
-        vy += ay * dt;
-        x += vx * dt;
-        y += vy * dt;
+    // integration
+    vx += ax * dt;
+    vy += ay * dt;
+    x += vx * dt;
+    y += vy * dt;
 
-        omega += alpha * dt;
-        theta += omega * dt;
+    omega += alpha * dt;
+    theta += omega * dt;
+
+    // clamp to ground if below surface
+    if (y < 0.0) {
+        y = 0.0;
+
+        // cancel vertical velocity if its within safe range
+        if (Math.abs(vy) <= 0.1) {
+            vy = 0.0;
+        }
     }
-    // is lander within safety tolerances
+}
+
+    // is lander within safety tolerances as per the manual
     public boolean hasLandedSafely() {
-        return Math.abs(x) <= 0.0001 &&
-               Math.abs(theta % (2 * Math.PI)) <= 0.02 &&
-               Math.abs(vx) <= 0.1 &&
-               Math.abs(vy) <= 0.1 &&
-               Math.abs(omega) <= 0.01 &&
-               y <= 0.0;
-    }
+        return Math.abs(x) <= 0.1 &&
+           Math.abs(theta % (2 * Math.PI)) <= 0.02 &&
+           Math.abs(vx) <= 0.1 &&
+           Math.abs(vy) <= 0.1 &&
+           Math.abs(omega) <= 0.01 &&
+           y == 0.0;
+}
+
 }
