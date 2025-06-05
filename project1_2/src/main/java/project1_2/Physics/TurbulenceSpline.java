@@ -9,22 +9,19 @@ import java.util.Arrays;
  */
 public final class TurbulenceSpline {
 
-    /* === 1.  Knot abscissae  (strictly increasing) ============ */
-    // Edit these two arrays if you want to change the spline’s control points:
+     // X Axis values for spline knots
+    // X and Y knots are defined in the same order -> Matching indices
     private static final double[] X_KNOTS = {
         0.0,   20.0,  40.0,  65.0,  75.0,  95.0,
         150.0, 210.0, 250.0, 300.0
     };
 
+    // Corresponding Y Axis values for spline knots
     private static final double[] Y_KNOTS = {
          0.0,  10.0,  15.0,  25.0,  35.0,  45.0,
         65.0, 70.0, 75.0, 80
     };
 
-    /* ------------------------------------------------------------
-     * Internally computed spline coefficients a_i, b_i, c_i, d_i
-     * for each interval [X_KNOTS[i], X_KNOTS[i+1]].
-     * ------------------------------------------------------------ */
     private final double[] a, b, c, d;
     private final int n;  // number of knots
 
