@@ -1,21 +1,19 @@
 package project1_2.visualization;
 
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import imgui.ImGui;
 import project1_2.Physics.CSVreader;
 import project1_2.engine.App;
+import project1_2.engine.Input;
 import project1_2.engine.Loader;
-import project1_2.engine.OBJLoader;
-import project1_2.engine.Time;
+import project1_2.engine.WindowManager;
 import project1_2.engine.entities.Camera;
 import project1_2.engine.entities.Entity;
 import project1_2.engine.entities.Scene;
-import project1_2.engine.render.ModelData;
-import project1_2.engine.render.TexturedModel;
-import project1_2.engine.textures.ModelTexture;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +26,13 @@ public class VisualizationApp extends App {
     private int currentFrame = 0;
 
     // Planet entities
-    private Entity sun, mercury, venus, earth, moon, mars, jupiter, saturn, titan, uranus, neptune, probe;
+    private ObjectSpawner objectSpawner;
 
     //UI
     private Gui gui;
+
+    //Camera
+    private Entity cam;
 
     public VisualizationApp() {
         super("Solar system RK4", 1280, 720);
@@ -44,35 +45,9 @@ public class VisualizationApp extends App {
         // 1) load model & textures
         Scene scene = super.scene();
         Loader loader = super.loader();
-        ModelData sphere = OBJLoader.loadOBJModel("sphere", loader);
-        ModelData monkey = OBJLoader.loadOBJModel("monkey", loader);
 
-        TexturedModel sunModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("sun")));
-        TexturedModel mercuryModel = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("mercury")));
-        TexturedModel venusModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("venus_surface")));
-        TexturedModel earthModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("earth_albedo")));
-        TexturedModel moonModel    = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("moon")));
-        TexturedModel marsModel    = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("mars")));
-        TexturedModel jupModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("jupiter")));
-        TexturedModel satModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("saturn")));
-        TexturedModel titanModel   = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("titan")));
-        TexturedModel uraModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("uranus")));
-        TexturedModel nepModel     = new TexturedModel(sphere, new ModelTexture(loader.loadJPGTexture("neptune")));
-        TexturedModel probeModel   = new TexturedModel(monkey, new ModelTexture(loader.loadJPGTexture("neptune")));
-
-        // 2) spawn all planets
-        sun     = spawn(scene, sunModel);
-        mercury = spawn(scene, mercuryModel);
-        venus   = spawn(scene, venusModel);
-        earth   = spawn(scene, earthModel);
-        moon    = spawn(scene, moonModel);
-        mars    = spawn(scene, marsModel);
-        jupiter = spawn(scene, jupModel);
-        saturn  = spawn(scene, satModel);
-        titan   = spawn(scene, titanModel);
-        uranus  = spawn(scene, uraModel);
-        neptune = spawn(scene, nepModel);
-        probe   = spawn(scene, probeModel);
+        objectSpawner = new ObjectSpawner();
+        objectSpawner.spawnObjects(scene, loader);
 
         // 2b) set "realistic but not to scale" sizes (relative to Earth = 1.0f)
         scalePlanets();
@@ -92,19 +67,12 @@ public class VisualizationApp extends App {
         }
 
         // 5) camera
-        Entity cam = scene.spawn();
+        cam = scene.spawn();
         cam.addComponent(new Camera());
         cam.addComponent(new CameraMove(gui));
         cam.transform().setTranslation(0, 0, 80);
-
+        cam.getComponent(CameraMove.class).setMoveToPos(new Vector3f(0, 0, 80));
     }
-
-    private Entity spawn(Scene scene, TexturedModel model) {
-        Entity e = scene.spawn();
-        e.addComponent(model);
-        return e;
-    }
-
     @Override
     public void update() {
         if (csv.getRows().isEmpty()) return;
@@ -123,41 +91,62 @@ public class VisualizationApp extends App {
         float sy = (float) row[colIndex.get("Sun_y")];
         float sz = (float) row[colIndex.get("Sun_z")];
 
-        sun.transform().setTranslation(0f, 0f, 0f);
+        objectSpawner.planets.get("sun").transform().setTranslation(0f, 0f, 0f);
 
-        placeScaled(mercury, row, "Mercury_x", "Mercury_y", "Mercury_z", sx, sy, sz);
-        placeScaled(venus,   row, "Venus_x",   "Venus_y",   "Venus_z",   sx, sy, sz);
-        placeScaled(earth,   row, "Earth_x",   "Earth_y",   "Earth_z",   sx, sy, sz);
-        placeScaled(moon,    row, "Moon_x",    "Moon_y",    "Moon_z",    sx, sy, sz);
-        placeScaled(mars,    row, "Mars_x",    "Mars_y",    "Mars_z",    sx, sy, sz);
-        placeScaled(jupiter, row, "Jupiter_x", "Jupiter_y", "Jupiter_z", sx, sy, sz);
-        placeScaled(saturn,  row, "Saturn_x",  "Saturn_y",  "Saturn_z",  sx, sy, sz);
-        placeScaled(titan,   row, "Titan_x",   "Titan_y",   "Titan_z",   sx, sy, sz);
-        placeScaled(uranus,  row, "Uranus_x",  "Uranus_y",  "Uranus_z",  sx, sy, sz);
-        placeScaled(neptune, row, "Neptune_x", "Neptune_y", "Neptune_z", sx, sy, sz);
-        placeScaled(probe,   row, "Probe_x",   "Probe_y",   "Probe_z",   sx, sy, sz);
+        placeScaled("mercury", row, "Mercury_x", "Mercury_y", "Mercury_z", sx, sy, sz);
+        placeScaled("venus",   row, "Venus_x",   "Venus_y",   "Venus_z",   sx, sy, sz);
+        placeScaled("earth",   row, "Earth_x",   "Earth_y",   "Earth_z",   sx, sy, sz);
+        placeScaled("moon",    row, "Moon_x",    "Moon_y",    "Moon_z",    sx, sy, sz);
+        placeScaled("mars",    row, "Mars_x",    "Mars_y",    "Mars_z",    sx, sy, sz);
+        placeScaled("jupiter", row, "Jupiter_x", "Jupiter_y", "Jupiter_z", sx, sy, sz);
+        placeScaled("saturn",  row, "Saturn_x",  "Saturn_y",  "Saturn_z",  sx, sy, sz);
+        placeScaled("titan",   row, "Titan_x",   "Titan_y",   "Titan_z",   sx, sy, sz);
+        placeScaled("uranus",  row, "Uranus_x",  "Uranus_y",  "Uranus_z",  sx, sy, sz);
+        placeScaled("neptune", row, "Neptune_x", "Neptune_y", "Neptune_z", sx, sy, sz);
+        placeScaled("probe",   row, "Probe_x",   "Probe_y",   "Probe_z",   sx, sy, sz);
         
         scalePlanets();
+
+        raycastPick();
+    }
+    private void raycastPick(){
+        Vector2f mousePos = Input.getMousePos();
+        List<RayPickerComponent> components = new ArrayList<>();
+        for (Entity e : objectSpawner.planets.values()) {
+            components.add(e.getComponent(RayPickerComponent.class));
+        }
+
+        List<RayPickerComponent> picked = RayPicker.getHoveredObjects(mousePos.x, mousePos.y, WindowManager.getWindowSize()[0], WindowManager.getWindowSize()[1], cam.getComponent(Camera.class), renderer().getProjectionMatrix(), components);
+        if (!picked.isEmpty()){
+            RayPickerComponent pickedComp = picked.get(0);
+            Entity e = pickedComp.getParentEntity();
+            if (Input.isMouseDown()){
+                String planetName = objectSpawner.entityToPlanetName.get(e);
+                gui.setCurrentlyLookingAt(planetName);
+                float radius = e.transform().getScale().x;
+                cam.getComponent(CameraMove.class).zoomInto(e.transform().getTranslation(), radius);
+            }
+        } 
     }
     private void scalePlanets(){
         float s = gui.getPlanetScale();
-        sun.transform().setScale(new Vector3f(4f, 4f, 4f).mul(s));
-        mercury.transform().setScale(new Vector3f(0.38f, 0.38f, 0.38f).mul(s));
-        venus.transform().setScale(new Vector3f(0.95f, 0.95f, 0.95f).mul(s));
-        earth.transform().setScale(new Vector3f(1f, 1f, 1f).mul(s));
-        moon.transform().setScale(new Vector3f(0.27f, 0.27f, 0.27f).mul(s));
-        mars.transform().setScale(new Vector3f(0.53f, 0.53f, 0.53f).mul(s));
-        jupiter.transform().setScale(new Vector3f(11f, 11f, 11f).mul(s));
-        saturn.transform().setScale(new Vector3f(2.5f, 2.5f, 2.5f).mul(s));
-        titan.transform().setScale(new Vector3f(0.4f, 0.4f, 0.4f).mul(s));
-        uranus.transform().setScale(new Vector3f(4f, 4f, 4f).mul(s));
-        neptune.transform().setScale(new Vector3f(3.9f, 3.9f, 3.9f).mul(s));
-        probe.transform().setScale(new Vector3f(0.5f, 0.5f, 0.5f).mul(s));
+
+        for (String planetName : objectSpawner.planets.keySet()) {
+            float radius = objectSpawner.planetRadii.get(planetName) * VISUAL_SCALE;
+            float comfRadius = objectSpawner.planetComfortableRadii.get(planetName);
+
+            Entity e = objectSpawner.planets.get(planetName);
+            
+            float scale = radius + (comfRadius - radius) * (float)Math.pow(s, 1f);
+            e.transform().setScale(new Vector3f(scale));
+        }
     }
 
-    private void placeScaled(Entity e, double[] row,
+    private void placeScaled(String planetName, double[] row,
                              String xCol, String yCol, String zCol,
                              float sx, float sy, float sz) {
+        Entity e = objectSpawner.planets.get(planetName);
+
         float x = ((float)row[colIndex.get(xCol)] - sx) * VISUAL_SCALE;
         float y = ((float)row[colIndex.get(yCol)] - sy) * VISUAL_SCALE;
         float z = ((float)row[colIndex.get(zCol)] - sz) * VISUAL_SCALE;
