@@ -70,7 +70,6 @@ public class EulerSolver implements ODESolver {
 
         return res;
     }
-
     public static void main(String[] args) {
         double[] initialValues = {1};
         double[] t_span = {0.0, 10.0};
