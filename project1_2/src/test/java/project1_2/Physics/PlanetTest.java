@@ -15,7 +15,7 @@ public class PlanetTest {
                                                         // ensure units are consistent.
                                                         // If positions are in km, mass in kg, then G should be km^3 kg^-1 s^-2.
                                                         // Standard G is ~6.6743e-11 m^3 kg^-1 s^-2.
-                                                        // If G is 6.6743e-20, it implies distances are in km.
+                                                        // If G is 6.6743e-20, it ollama lisstimplies distances are in km.
 
     private static final double DELTA = 1e-9; // Tolerance for floating point comparisons
 
