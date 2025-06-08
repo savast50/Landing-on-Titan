@@ -65,7 +65,7 @@ public class VisualizationApp extends App {
         // 3) load the RK4 CSV
         csv = new CSVreader();
         try {
-            csv.parse("rk4_outputFuze.csv");
+            csv.parse("rk4_outputFinal.csv");
         } catch (IOException e) {
             throw new RuntimeException("Failed to load rk4_output.csv", e);
         }

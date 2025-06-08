@@ -16,7 +16,8 @@ public class Spacecraft extends Equations{
     private final double G = 6.6743 * Math.pow(10, -20);
     private ArrayList<Planet> planets = new ArrayList<>();
     private ArrayList<ArrayList<Double>> traj = new ArrayList<>();
-    private ArrayList<ArrayList<Double>> vel = new ArrayList<>(); 
+    private ArrayList<ArrayList<Double>> vel = new ArrayList<>();
+    private double finalTime; 
 
     public static void main(String[] args) {
         // 1) Load initial conditions
@@ -46,11 +47,15 @@ public class Spacecraft extends Equations{
         // 3) Solve with RK4 + Spacecraft
         double years = 3600 * 24 * 365;
         double minute = 60;
-        Spacecraft spacecraft = new Spacecraft(planets, 24 * minute, position.get(names.size()-1), speed.get(names.size()-1));
+        Spacecraft spacecraft = new Spacecraft(planets, years, 24 * minute, position.get(names.size()-1), speed.get(names.size()-1));
         double[] v0 = new double[block];
+        double[] vi = new double[block];
+        int pIndex = 3;
         for(int i = 0; i< block/2; i++){
             v0[i] = position.get(names.size()-1).get(i);
             v0[i+ block/2] = speed.get(names.size()-1).get(i);
+            vi[i] = position.get(pIndex).get(i);
+            vi[i+ block/2] = speed.get(pIndex).get(i);
         }
 
         RK4Solver solver = new RK4Solver();
@@ -60,11 +65,10 @@ public class Spacecraft extends Equations{
         ArrayList<Double>[] traj = solver.solve(y, t_span, 24 * minute, new Equations(planets));
 
         // 4) optimization
+
         //66470-2575 for titan to earth and the idx = 3, 2875-6370 earth-titan with idx 8
-        // earth-titan: 8, 2875, 6370, -147411461.30448100, -29725787.30668050, 27450.63093020, 5.30683972, -29.34993232, 0.00066938
-        // titan-earth: v0, 0.00001, 0.9, 0.999, 3, 6670, 2575, 1.411407348760007E9, 1.1336502978186692E8, -5.841940760854499E7, -2.554379374789837, 6.4613001109335455, 1.6329416786329685
-        //double[] v = spacecraft.optimization(v0, 0.00001, 0.9, 0.999, 3, 6670, 2575, 1.411407348760007E9, 1.1336502978186692E8, -5.841940760854499E7, -2.554379374789837, 6.4613001109335455, 1.6329416786329685);
-        double[] v = spacecraft.optimization(v0, 0.0000001, 0.9, 0.999, 8, 2875, 6370, -147411461.30448100, -29725787.30668050, 27450.63093020, 5.30683972, -29.34993232, 0.00066938);
+        //double[] v = spacecraft.optimization(v0, 0.00001, 0.000013, 0.9, 0.999, 3, 6670, 2575, vi);
+        double[] v = spacecraft.optimization(v0, 0.0000001, 0.000013, 0.9, 0.999, 8, 2875, 6370, vi);
         for(int i = 0; i<6; i++){
             System.out.println("v: " + v[i]);
         }
@@ -72,16 +76,143 @@ public class Spacecraft extends Equations{
         ArrayList<ArrayList<Double>> scTraj = spacecraft.getTraj();
         ArrayList<ArrayList<Double>> scVel = spacecraft.getVel();
 
-        
+        ArrayList<Double> p;
+        ArrayList<Double> vel;
+
         for(int i = 0; i<traj[0].size(); i++){
-            ArrayList<Double> p = scTraj.get(i);
-            ArrayList<Double> vel = scVel.get(i);
+            p = scTraj.get(i);
+            vel = scVel.get(i);
             for(int j = 0; j < block/2; j++){ 
                 traj[1 + planets.size()*block + j].set(i, p.get(j));
                 traj[1 + planets.size()*block + j + block/2].set(i, vel.get(j));
             }
         }
 
+        //second simulation
+        //init vector y
+        ArrayList<Planet> planets2 = new ArrayList<>();
+
+        for(int i = 0; i<names.size()-1; i++){
+            position.set(i, planets.get(i).getCoord());
+            speed.set(i, planets.get(i).getspeed());
+        }
+
+        //prob get the coord of titan during the landing
+        position.set(names.size()-1, planets.get(8).getCoord());
+        speed.set(names.size()-1, planets.get(8).getspeed());
+
+        for (int i = 0; i < names.size()-1; i++) {
+            
+            planets2.add(new Planet(names.get(i), position.get(i), speed.get(i), mass.get(i)));
+
+            for (int j = 0; j < block/2; j++) {
+                y[block * i + j]           = position.get(i).get(j);
+                y[block * i + block/2 + j] = speed.get(i).get(j);
+            }
+        }
+        
+        //RK4 during landing
+        double days = 3600 * 24;
+
+        solver = new RK4Solver();
+        //solver = new EulerSolver();
+        //solver = new HeunSolver();
+        
+        t_span[1] = 31 * days;
+        ArrayList<Double>[] traj2 = solver.solve(y, t_span, 24 * minute, new Equations(planets2));
+
+        ArrayList<ArrayList<Double>> titanTraj = planets2.get(8).getTraj();
+
+        for(int i = 0; i<traj2[0].size(); i++){
+            for(int j = 0; j < block/2; j++){ 
+                traj2[1 + planets.size()*block + j].set(i, titanTraj.get(i).get(j));
+            }
+        }
+
+        //back to earth
+        //Parser
+        FileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC3.csv";
+        ICReader file2 = new ICReader();
+        file2.parser(FileName);
+
+        ArrayList<Double> scPosition = file2.getCoord().get(11);
+        ArrayList<Double> scSpeed    = file2.getspeed().get(11);
+
+        //vector y
+        ArrayList<Planet> planets3 = new ArrayList<>();
+        for(int i = 0; i<names.size()-1; i++){
+            position.set(i, planets2.get(i).getCoord());
+            speed.set(i, planets2.get(i).getspeed());
+        }
+
+        for (int i = 0; i < names.size()-1; i++) {
+            
+            planets3.add(new Planet(names.get(i), position.get(i), speed.get(i), mass.get(i)));
+
+            for (int j = 0; j < block/2; j++) {
+                y[block * i + j]           = position.get(i).get(j);
+                y[block * i + block/2 + j] = speed.get(i).get(j);
+            }
+        }
+
+        //RK4 + Opti
+        years = 3600 * 24 * (365-31);
+        Spacecraft spacecraft2 = new Spacecraft(planets3, years, 24 * minute, scPosition, scSpeed);
+        pIndex = 8;
+        v0 = new double[block];
+        vi = new double[block];
+        for(int i = 0; i< block/2; i++){
+            v0[i] = scPosition.get(i);
+            v0[i+ block/2] = scSpeed.get(i);
+            vi[i] = position.get(pIndex).get(i);
+            vi[i+ block/2] = speed.get(pIndex).get(i);
+            System.out.println(vi[i]);
+            System.out.println(vi[i+ block/2]);
+        }
+       
+        solver = new RK4Solver();
+        //solver = new EulerSolver();
+        //solver = new HeunSolver();
+        t_span[1] = 1 * years;
+        ArrayList<Double>[] traj3 = solver.solve(y, t_span, 24 * minute, new Equations(planets3));
+        System.out.println(scPosition);
+        System.out.println(scSpeed);
+        double[] v2 = spacecraft2.optimization(v0, 0.00001, 0.000013, 0.9, 0.999, 3, 6670, 2575, vi);
+        
+        for(int i = 0; i<6; i++){
+            System.out.println("v: " + v2[i]);
+        }
+
+        scTraj = spacecraft2.getTraj();
+        scVel = spacecraft2.getVel();
+        
+        for(int i = 0; i<traj3[0].size(); i++){
+            p = scTraj.get(i);
+            vel = scVel.get(i);
+            for(int j = 0; j < block/2; j++){ 
+                traj3[1 + planets3.size()*block + j].set(i, p.get(j));
+                traj3[1 + planets3.size()*block + j + block/2].set(i, vel.get(j));
+            }
+        }
+        
+        //fuze of traj
+        ArrayList<Double>[] trajFinal = new ArrayList[names.size()*block + 1];
+        for(int i = 0; i<trajFinal.length; i++){
+            trajFinal[i] = new ArrayList<>();
+        }
+
+        for(int i = 0; i<traj[0].size() ;i++){
+            for(int j = 0; j<trajFinal.length; j++)
+                trajFinal[j].add(traj[j].get(i));
+        }
+        for(int i = 0; i<traj2[0].size() ;i++){
+            for(int j = 0; j<trajFinal.length; j++)
+                trajFinal[j].add(traj2[j].get(i));
+        }
+        for(int i = 0; i<traj3[0].size();i++){
+            for(int j = 0; j<trajFinal.length; j++)
+                trajFinal[j].add(traj3[j].get(i));
+        }
 
          // 4) Debug output for trajectory size
         System.out.println("traj.length = " + traj.length);
@@ -90,24 +221,25 @@ public class Spacecraft extends Equations{
         }
 
         // 5) Write out the CSV once, after solve
-        String out = "rk4_output.csv";
+        String out = "rk4_outputFinal.csv";
         System.out.println("Working dir = " + System.getProperty("user.dir"));
         System.out.println("Writing CSV to " + new File(out).getAbsolutePath());
 
         CSVwriter writer = new CSVwriter();
-        writer.write(traj, out, names);
+        writer.write(trajFinal, out, names);
         System.out.println("CSV written");
     }
 
     
-    public Spacecraft(ArrayList<Planet> planets, double step, ArrayList<Double> coord, ArrayList<Double> speed){
+    public Spacecraft(ArrayList<Planet> planets, double time, double timeStep, ArrayList<Double> coord, ArrayList<Double> speed){
         super(planets);
         this.planets = planets;
-        this.step = step;
+        this.step = timeStep;
         this.coord = coord;
         this.speed = speed;
         this.traj.add(coord);
         this.vel.add(speed);
+        this.finalTime = time;
     }
 
     public ArrayList<ArrayList<Double>> getTraj(){
@@ -118,7 +250,7 @@ public class Spacecraft extends Equations{
         return this.vel;
     }
 
-    public double[] optimization(double[] v0, double eta, double beta1, double beta2, int idx, double limit, double start, double x, double y, double z, double vx, double vy, double vz){ //eta is the learning rate  beta1 and beta2 are the 2 parameter for adam
+    public double[] optimization(double[] v0, double eta, double h, double beta1, double beta2, int idx, double limit, double start, double[] vi){ //eta is the learning rate  beta1 and beta2 are the 2 parameter for adam
         double cost = cost(v0, idx);
         double[] v = v0.clone(); //vector of the spacecraft
         double[] gradient = v0.clone();
@@ -128,36 +260,29 @@ public class Spacecraft extends Equations{
         double rmsCorrection = 0.0;
         double epsilon = 1e-8;
         double eta0 = eta;
-        double h = 0.13;
 
         for(int i = 0; i<momentum.length;i++){
             momentum[i] = 0.0;
             RMS[i] = 0.0;
         }
 
-        ArrayList<Double> condCoord = new ArrayList<>();
-        condCoord.add(x);
-        condCoord.add(y);
-        condCoord.add(z);
-
-        ArrayList<Double> condSpeed = new ArrayList<>();
-        condSpeed.add(vx);
-        condSpeed.add(vy);
-        condSpeed.add(vz);
-
-        double position = Math.sqrt(Math.pow(v[0]-condCoord.get(0), 2) + Math.pow(v[1]-condCoord.get(1), 2) + Math.pow(v[2]-condCoord.get(2), 2));
-        double speed = Math.sqrt(Math.pow(v[3]-condSpeed.get(0), 2) + Math.pow(v[4]-condSpeed.get(1), 2) + Math.pow(v[5]-condSpeed.get(2), 2));
+        double position = 0.0;
+        double speed = 0.0;
+        for(int i = 0; i<vi.length/2; i++){
+            position += Math.pow(v[i]-vi[i], 2);
+            speed += Math.pow(v[vi.length/2 + i]-vi[vi.length/2 + i], 2);
+        }
         
-        for(int t = 1; cost>limit; t++) {
-            h = eta;
+        position = Math.sqrt(position);
+        speed = Math.sqrt(speed);
 
-            if (eta >= 0.001) {
-                h = 0.013;
-            }
-            gradient = Gradient(v, cost, eta, idx);
-            // for(int z = 0; z <gradient.length;z++){
-            // System.out.println(gradient[z]);
+        for(int t = 1; cost>limit; t++) {
+            // h = eta;
+
+            // if (eta >= 0.001) {
+            //     h = 0.13;
             // }
+            gradient = Gradient(v, cost, h, idx);
             double tmp =  0.0;
 
             for(int i = 0; i<v.length ;i++){
@@ -172,34 +297,31 @@ public class Spacecraft extends Equations{
                 v[i] = v[i] - eta*(momentumCorrection/(Math.sqrt(rmsCorrection)+epsilon));
                 System.out.println("v " + v[i]);
             }
-            speed = Math.sqrt(Math.pow(v[3]-condSpeed.get(0), 2) + Math.pow(v[4]-condSpeed.get(1), 2) + Math.pow(v[5]-condSpeed.get(2), 2));
+            for(int i = 0; i<vi.length/2; i++){
+                position += Math.pow(v[i]-vi[i], 2);
+                speed += Math.pow(v[vi.length/2 + i]-vi[vi.length/2 + i], 2);
+            }
+        
+            position = Math.sqrt(position);
+            speed = Math.sqrt(speed);
+
             //System.out.println("speed:" + speed);
             if (speed > 60) {
                 for(int j = 3; j<6; j++){
-                    v[j] = 60*((v[j] - condSpeed.get(j-3))/speed)+condSpeed.get(j-3);
-                    //System.out.println("speed " + j + ": " +v[j]);
+                    v[j] = 60*((v[j] - vi[j])/speed)+vi[j];
+                //System.out.println("speed " + j + ": " +v[j]);
                 }
             }
-            position = Math.sqrt(Math.pow(v[0]-condCoord.get(0), 2) + Math.pow(v[1]-condCoord.get(1), 2) + Math.pow(v[2]-condCoord.get(2), 2));
             //System.out.println("position: " + position);
             if (position != start) {
                 for(int i = 0; i<3; i++){
-                    v[i] = start*((v[i] - condCoord.get(i))/position)+condCoord.get(i);
+                    v[i] = start*((v[i] - vi[i])/position)+vi[i];
                     //System.out.println("position " + i + ": " + v[i]);
                 }
             }
             cost = cost(v, idx);
             //eta = eta0 * Math.exp(-0.00230258509299*t); //decay factor
             System.out.println("\n Cost at " + t + ": " + cost + "\n");
-
-            // for(int i = 0; i<v0.length/2;i++){    print for all the coord
-            //     System.out.println("Coord relative " + i + ":" + (v[i]-condCoord.get(i)));
-            //     System.out.println("Speed relative " + i + ":" + (v[i+v0.length/2]-condSpeed.get(i)));
-            //     System.out.println("Coord cond " + i + ":" + (condCoord.get(i)));
-            //     System.out.println("Speed cond " + i + ":" + (condSpeed.get(i)));
-            //     System.out.println("Coord init " + i + ":" + (v[i]));
-            //     System.out.println("Speed init " + i + ":" + (v[i+v0.length/2]));
-            // }
         }
 
         System.out.println("cost fianl: " + cost);
@@ -210,7 +332,6 @@ public class Spacecraft extends Equations{
     public double[] Gradient(double[] v0, double cost, double h, int idx){
         double[] grad = v0.clone();
         double[] tmp = v0.clone();
-        h = 0.000013;
         double c = 0.0;  
 
         for(int i = 0 ; i<grad.length; i++){
@@ -224,25 +345,28 @@ public class Spacecraft extends Equations{
 
     private double cost(double[] v0, int idx){ // calculate ||x - x_titant||
         double cost = 0.0;
-        double min = 1e12;
+        
 
-        double years = 3600 * 24 * 365;
-        double[] t_span = {0.0, 1 * years};
+        double[] t_span = {0.0, this.finalTime};
         ArrayList<Double> init = traj.get(0);
         this.traj = new ArrayList<>();
         this.traj.add(init);
+        init = vel.get(0);
+        this.vel = new ArrayList<>();
+        this.vel.add(init);
         ArrayList<Double>[] traj = solver.solve(v0, t_span, this.step, this);
         int length = traj[0].size();
         ArrayList<ArrayList<Double>> targetTraj = planets.get(idx).getTraj();
         
         for(int i = 1 ; i<4; i++){
                 double dl = traj[i].get(length-1) - targetTraj.get(length-1).get(i-1);
-                // System.out.println("prob coord: " + i  + " " + traj[i].get(length-1));
-                // System.out.println("dl: " + i + " " + dl);
+                //System.out.println("prob coord: " + i  + " " + traj[i].get(length-1));
+                //System.out.println("dl: " + i + " " + dl);
                 cost += dl*dl;
             }
         cost = Math.sqrt(cost);
         //System.out.println(planets.get(8).getName());
+        // double min = 1e12;
         // for(int j = length-1; j>0; j--){
         //     cost = 0.0;
         //     for(int i = 1 ; i<4; i++){
@@ -280,8 +404,6 @@ public class Spacecraft extends Equations{
         int index = (int) (t/step);
         for (Planet p : planets) {
             ArrayList<Double> traj = p.getTraj().get(index);
-            //System.out.println("Hello i'm coord" + coord.get(0) + "\n");
-            //System.out.println("Hello i'm traj" + traj.get(0) + "\n");
             double dx = coord.get(0) - traj.get(0);
             double dy = coord.get(1) - traj.get(1);
             double dz = coord.get(2) - traj.get(2);
