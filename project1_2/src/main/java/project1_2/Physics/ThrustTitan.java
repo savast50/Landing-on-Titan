@@ -24,7 +24,7 @@ public class ThrustTitan extends Equations {
      */
     public static void main(String[] args){
         // 1) Load initial conditions
-        String FileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC1Year.csv";
+        String FileName = "project1_2\\src\\main\\java\\project1_2\\Physics\\IC3.csv";
         ICReader file = new ICReader();
         file.parser(FileName);
 
