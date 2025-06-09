@@ -256,7 +256,7 @@ App {
         JButton calculateButton = new JButton("Calculate errors and plot");
         calculateButton.addActionListener(e -> {
             LogLogOutput loglog = LogLogPlot.calculate();
-            //lineGraph.clear();
+            lineGraph.clear();
             Color[] colors = new Color[6];
 
             int colId = 0;
