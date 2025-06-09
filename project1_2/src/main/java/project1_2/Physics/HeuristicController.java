@@ -17,12 +17,12 @@ we can rename this controller after we talk about it in meeting
  */ 
     public static void main(String[] args) {
         // initial conditions, works for any value tested and working
-        double x = -9800.0;    // horizontal position (m)
-        double y = 500000;     // vertical posiiton (m) aka altitude
-        double vx = -20;       // horizontal speed (m/s)
-        double vy = 50;        // vertical speed (m/s)
-        double theta = -10.0;  // rotation (rad)
-        double omega = 20.0;   // angular velocity (rad/s)
+        double x = 0;    // horizontal position (m)
+        double y = 300000;     // vertical posiiton (m) aka altitude
+        double vx = 0;       // horizontal speed (m/s)
+        double vy = -5;        // vertical speed (m/s)
+        double theta = 0;  // rotation (rad)
+        double omega = 0;   // angular velocity (rad/s)
 
         LandingModule module = new LandingModule(x, y, vx, vy, theta, omega);
 
@@ -98,7 +98,7 @@ we can rename this controller after we talk about it in meeting
             module.update(thrust, torque, dt);
 
             // log every 5 seconds so we can track how the descent is going
-            if (steps % 50 == 0) {
+            if (steps % 300 == 0) {
                 System.out.printf("t=%.1fs | y: %.2f m | vy: %.2f m/s| x: %.2f m | vx: %.2f m/s | theta: %.4f rad | omega: %.4f rad/s\n",
                     time, module.y, module.vy, module.x, module.vx, module.theta, module.omega);
             }
