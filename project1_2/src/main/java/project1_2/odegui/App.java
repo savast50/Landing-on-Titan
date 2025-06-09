@@ -8,6 +8,8 @@ import javax.swing.text.NumberFormatter;
 import project1_2.odegui.LineGraph.LineGraphMode;
 import project1_2.odesolver.EulerSolver;
 import project1_2.odesolver.HeunSolver;
+import project1_2.odesolver.LogLogPlot;
+import project1_2.odesolver.LogLogPlot.LogLogOutput;
 import project1_2.odesolver.ODEParser;
 import project1_2.odesolver.ODEParser.ParseError;
 import project1_2.odesolver.ODESystem.Function;
@@ -19,6 +21,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class
 App {
@@ -58,6 +61,8 @@ App {
     ArrayList<JButton> graphSettingsVisibility = new ArrayList<>();
     ArrayList<JButton> graphSettingsColor = new ArrayList<>();
 
+    JPanel loglogPlotPanel;
+
     ODESystem system = null;
     Function analyticFn = null;
     boolean isSystemLoaded = false;
@@ -93,6 +98,7 @@ App {
         rightPanel.add(createOptionsTab());
         rightPanel.add(createGraphSettingsTab());
         rightPanel.add(createOutputTab());
+        rightPanel.add(createLogLogPlotTab());
 
         JPanel rightContainer = new JPanel(new BorderLayout());
         rightContainer.add(rightPanel, BorderLayout.NORTH);
@@ -240,6 +246,101 @@ App {
         doubleFormat.setMaximumFractionDigits(10);
         formatter = new NumberFormatter(doubleFormat);
         formatter.setValueClass(Double.class);
+    }
+    
+    JPanel createLogLogPlotTab(){
+        loglogPlotPanel = new JPanel();
+        loglogPlotPanel.setLayout(new BoxLayout(loglogPlotPanel, BoxLayout.Y_AXIS));
+        loglogPlotPanel.setBorder(new EmptyBorder(3, 3, 3, 3));
+
+        JButton calculateButton = new JButton("Calculate errors and plot");
+        calculateButton.addActionListener(e -> {
+            LogLogOutput loglog = LogLogPlot.calculate();
+            //lineGraph.clear();
+            Color[] colors = new Color[6];
+
+            int colId = 0;
+            ArrayList<String> labels = new ArrayList<>();
+            for (var entry : loglog.solvers.entrySet()) {
+                lineGraph.addLine(entry.getValue());
+                switch (entry.getKey()){
+                    case "Euler":{
+                        colors[colId] = Color.BLUE;
+                        break;
+                    }
+                    case "Heun":{
+                        colors[colId] = Color.GREEN;
+                        break;
+                    }
+                    case "Runge-Kutta 4":{
+                        colors[colId] = Color.ORANGE;
+                        break;
+                    }
+                }
+                labels.add(entry.getKey());
+                colId += 1;
+            }
+            for (var entry : loglog.theoreticalLines.entrySet()) {
+                lineGraph.addLine(entry.getValue());       
+                switch (entry.getKey()){
+                    case "O(h)":{
+                        colors[colId] = new Color(0.3f, 0.3f, 0.3f);
+                        break;
+                    }
+                    case "O(h^2)":{
+                        colors[colId] = new Color(0.6f, 0.6f, 0.6f);
+                        break;
+                    }
+                    case "O(h^4)":{
+                        colors[colId] = new Color(0.9f, 0.9f, 0.9f);
+                        break;
+                    }
+                }
+                labels.add(entry.getKey());
+                colId += 1;
+            }
+            lineGraph.setVarColors(colors);
+            //lineGraph.addLine()
+            
+
+            String infoText = String.format(
+                "Generated loglog plot for %d solvers, from h = %.2e, to h = %.2e, with %d steps.",
+                loglog.solvers.size(),
+                LogLogPlot.MIN_H,
+                LogLogPlot.MAX_H,
+                LogLogPlot.NUM_POINTS
+            );
+            outputText.setText(infoText);
+
+            JPanel legendPanel = new JPanel();
+            legendPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 5));
+
+            for (int i = 0; i < labels.size(); i++) {
+                JLabel colorBox = new JLabel("  ");
+                colorBox.setOpaque(true);
+                colorBox.setBackground(colors[i]);
+                colorBox.setPreferredSize(new Dimension(12, 12));
+
+                JLabel label = new JLabel(labels.get(i));
+
+                JPanel entryPanel = new JPanel();
+                entryPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
+                entryPanel.add(colorBox);
+                entryPanel.add(label);
+
+                legendPanel.add(entryPanel);
+            }
+
+            loglogPlotPanel.add(legendPanel);
+
+            loglogPlotPanel.revalidate();
+            loglogPlotPanel.repaint();
+        });
+        loglogPlotPanel.add(calculateButton);
+
+        
+
+        return createFixedSizeTab("Log log plot", loglogPlotPanel);
     }
     void solve(){
         if (system == null){

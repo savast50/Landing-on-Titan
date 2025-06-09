@@ -84,11 +84,22 @@ public class LineGraph extends JPanel{
         lines.add(line);
         repaint();
     }
+    public void addLine(ArrayList<double[]> line){
+        ArrayList<Double>[] points = new ArrayList[2];
+        points[0] = new ArrayList<>();
+        points[1] = new ArrayList<>();
+        for (double[] p : line) {
+            points[0].add(p[0]);
+            points[1].add(p[1]);
+        }
+        addSingleVar(points, 0);
+    }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
+        //System.out.println()
         Graphics2D g2d = (Graphics2D) g;
         int width = getWidth();
         int height = getHeight();
