@@ -40,7 +40,6 @@ public class Equations {
         //HeunSolver solver = new HeunSolver();
         double[] t_span = {0.0, 1 * years};
         ArrayList<Double>[] traj = solver.solve(y, t_span, 3 * minute, new Equations(planets));
-        System.out.println("\n here" + planets.get(8).getTraj().size());
 
         // 4) Debug output for trajectory size
         System.out.println("traj.length = " + traj.length);

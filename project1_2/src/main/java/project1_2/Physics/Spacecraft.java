@@ -166,8 +166,6 @@ public class Spacecraft extends Equations{
             v0[i+ block/2] = scSpeed.get(i);
             vi[i] = position.get(pIndex).get(i);
             vi[i+ block/2] = speed.get(pIndex).get(i);
-            System.out.println(vi[i]);
-            System.out.println(vi[i+ block/2]);
         }
        
         solver = new RK4Solver();
@@ -175,8 +173,6 @@ public class Spacecraft extends Equations{
         //solver = new HeunSolver();
         t_span[1] = 1 * years;
         ArrayList<Double>[] traj3 = solver.solve(y, t_span, 24 * minute, new Equations(planets3));
-        System.out.println(scPosition);
-        System.out.println(scSpeed);
         double[] v2 = spacecraft2.optimization(v0, 0.00001, 0.000013, 0.9, 0.999, 3, 6670, 2575, vi);
         
         for(int i = 0; i<6; i++){
@@ -345,7 +341,6 @@ public class Spacecraft extends Equations{
 
     private double cost(double[] v0, int idx){ // calculate ||x - x_titant||
         double cost = 0.0;
-        
 
         double[] t_span = {0.0, this.finalTime};
         ArrayList<Double> init = traj.get(0);
