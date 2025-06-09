@@ -1,6 +1,6 @@
 package project1_2.Physics;
 //chimper was here
-public class OpenLoopController {
+public class HeuristicController {
 /* ok so this shit started as an open controller but i wanted to 
 make it work for any entry point like hanno said, but as i was 
 trying to do that i made it a closed loop without realising, i 

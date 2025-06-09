@@ -37,6 +37,8 @@ public abstract class App {
 			scene.render(renderer, shader);
 			shader.stop();
 
+            this.lateUpdate();
+
             ui.update();
 			WindowManager.updateWindow();
 		}
@@ -59,5 +61,6 @@ public abstract class App {
     }
     public abstract void start();
     public abstract void update();
+    public abstract void lateUpdate();
     public abstract void stop();
 }
