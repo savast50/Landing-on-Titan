@@ -9,6 +9,7 @@ import java.util.ArrayList; // Added for collecting data
  */
 public class Wind {
 
+
     private WindDataProcessor dataProcessor;
     private GustManager gustMgr;
     private double[] noisyBaseWindData; // Noise-perturbed base wind data
@@ -28,12 +29,14 @@ public class Wind {
         // Use a different seed for gust manager to ensure independent randomness
         this.gustMgr = new GustManager(seed + 1, this.dataProcessor.getG());
     }
-
+    public double getMaxValidAltitude() {
+        return (noisyBaseWindData.length - 1) * 0.1;
+    }
     /**
      * Calculates the total wind speed at a given altitude for a given time step.
      * Combines noisy base wind and active gust contributions.
-     * @param z The current altitude in km.
-     * @param dt The time step in seconds.
+     //* @param z The current altitude in km.
+     //* @param dt The time step in seconds.
      * @return The total wind speed in m/s.
      */
     public double getWind(double z, double dt) {
