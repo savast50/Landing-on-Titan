@@ -56,12 +56,19 @@ public class Equations {
         writer.write(traj, out, names);
         System.out.println("CSV written");
     }
-
+    /**
+    * Creat the object equation.
+    * @param planets all the planets of the solar system
+  */
     public Equations(ArrayList<Planet> planets) {
         this.planets = planets;
     }
 
-    /** RK4 derivative function: no more file I/O here! */
+    /** RK4 derivative function: no more file I/O here! 
+     * @param t the t_span that we have
+     * @param y the y vector of the current value
+     * @return ydot the system of equation
+    */
     public double[] f(double t, double[] y) {
         double[] ydot = y.clone();
         for (int i = 0; i < planets.size(); i++) {
@@ -74,7 +81,9 @@ public class Equations {
         return ydot;
     }
 
-    /** Update internal Planet objects from the flat state vector y */
+    /** Update internal Planet objects from the flat state vector y 
+     * @param y the vector y with the current value
+    */
     public void updatePos(double[] y) {
         int block = y.length / planets.size();
         for (int i = 0; i < planets.size(); i++) {

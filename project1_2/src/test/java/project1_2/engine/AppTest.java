@@ -31,6 +31,12 @@ public class AppTest {
         public void stop() {
             stopCalled = true;
         }
+
+        @Override
+        public void lateUpdate() {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'lateUpdate'");
+        }
     }
 
     @Test
