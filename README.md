@@ -65,6 +65,7 @@ The GUI consists of several distinct windows or panels:
 ## 2. Output File Generation
 
 - Once the user runs the ODE solver via the Equations window, the application creates a file named `rk4_output.csv`.
+- Once the user runs the ODE solver with the gradient descent via the Spacecraft window, the application creates a file named `rk4_outputFinal.csv`.
 - This CSV file contains the time series data of the variables computed by the Runge-Kutta 4 (RK4) solver.
 - The file format is suitable for post-processing or visualization by other modules.
 
@@ -76,6 +77,9 @@ The GUI consists of several distinct windows or panels:
 - This class launches the solar system simulation visualization.
 - It includes interactive controls for:
     - Camera movement (e.g. zoom, pan)
+    - input z for zoom in and s for zoom out.
+    - input a to go up and e to go down.
+    - input q to go left and d to go right.
     - Adjusting simulation speed (time acceleration or slowing)
     - Changing the scale of planets for visualization clarity.
 - The solar system simulation uses the physics calculations derived from the ODE solutions, enabling visual representation of planetary orbits and spacecraft movement.
