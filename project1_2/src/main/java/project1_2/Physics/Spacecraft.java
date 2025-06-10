@@ -159,6 +159,7 @@ public class Spacecraft extends Equations{
         years = 3600 * 24 * (365-31);
         Spacecraft spacecraft2 = new Spacecraft(planets3, years, 24 * minute, scPosition, scSpeed);
         pIndex = 8;
+        // earase the contain of v0 and vi
         v0 = new double[block];
         vi = new double[block];
         for(int i = 0; i< block/2; i++){
@@ -166,8 +167,6 @@ public class Spacecraft extends Equations{
             v0[i+ block/2] = scSpeed.get(i);
             vi[i] = position.get(pIndex).get(i);
             vi[i+ block/2] = speed.get(pIndex).get(i);
-            System.out.println(vi[i]);
-            System.out.println(vi[i+ block/2]);
         }
        
         solver = new RK4Solver();
@@ -175,8 +174,6 @@ public class Spacecraft extends Equations{
         //solver = new HeunSolver();
         t_span[1] = 1 * years;
         ArrayList<Double>[] traj3 = solver.solve(y, t_span, 24 * minute, new Equations(planets3));
-        System.out.println(scPosition);
-        System.out.println(scSpeed);
         double[] v2 = spacecraft2.optimization(v0, 0.00001, 0.000013, 0.9, 0.999, 3, 6670, 2575, vi);
         
         for(int i = 0; i<6; i++){
@@ -230,7 +227,14 @@ public class Spacecraft extends Equations{
         System.out.println("CSV written");
     }
 
-    
+    /**
+    * Creat the object spacecraft.
+    * @param planets all the planets of the solar system.
+    * @param time the duration of the simulation
+    * @param timeStep the timestep of the simulation
+    * @param coord the coordonate of the spacecraft
+    * @param speed the speed of the spacecraft
+  */
     public Spacecraft(ArrayList<Planet> planets, double time, double timeStep, ArrayList<Double> coord, ArrayList<Double> speed){
         super(planets);
         this.planets = planets;
@@ -241,15 +245,33 @@ public class Spacecraft extends Equations{
         this.vel.add(speed);
         this.finalTime = time;
     }
-
+    /**
+        * get the trajectory of the planet.
+        * @return the trajectory of the planet
+    */
     public ArrayList<ArrayList<Double>> getTraj(){
         return this.traj;
     }
-
+    /**
+        * get the speed of in x,y and z at each step of the planet.
+        * @return the speed of the planet
+    */
     public ArrayList<ArrayList<Double>> getVel(){
         return this.vel;
     }
-
+    /**
+    * the optimization algorithm that will try to find the trajectory.
+    * @param v0 the initial value of the spacecraft.
+    * @param eta the learning rate
+    * @param h the learning rate of the gradient
+    * @param beta1 the learning rate of the momentum
+    * @param beta2 the learning rate of the RMS
+    * @param idx the index of the planet (0-sun,3-earth,8-titan)
+    * @param limit the distance we want to reach between the spacecraft and the planets
+    * @param start the radius of the planets where we start, (Earth-6370,Titan-2575)
+    * @param vi the initial condition of the planets we want to reach
+    * @return the inital condition of the specacraft for reaching the targeted planet 
+  */
     public double[] optimization(double[] v0, double eta, double h, double beta1, double beta2, int idx, double limit, double start, double[] vi){ //eta is the learning rate  beta1 and beta2 are the 2 parameter for adam
         double cost = cost(v0, idx);
         double[] v = v0.clone(); //vector of the spacecraft
@@ -328,7 +350,14 @@ public class Spacecraft extends Equations{
         System.out.println(planets.get(8).getCoord());
         return v;
     }
-
+    /**
+    * gradient computation.
+    * @param v0 the initial condition of the spacecraft.
+    * @param cost the cost at the previous iteration
+    * @param h the learning rate of the gradient
+    * @param idx index of the targeted planet
+    * @return a array with 6 gradient, one for each initial parameter (x,y,z and vx,xy,vz)
+  */
     public double[] Gradient(double[] v0, double cost, double h, int idx){
         double[] grad = v0.clone();
         double[] tmp = v0.clone();
@@ -342,10 +371,14 @@ public class Spacecraft extends Equations{
         }
         return grad;
     }
-
+    /**
+    * compute the cost.
+    * @param v0 this is the initial condition of the spacecraft.
+    * @param idx this is the index of the trageted planet
+    * @return the cost of the current simulation
+  */
     private double cost(double[] v0, int idx){ // calculate ||x - x_titant||
         double cost = 0.0;
-        
 
         double[] t_span = {0.0, this.finalTime};
         ArrayList<Double> init = traj.get(0);
@@ -365,6 +398,7 @@ public class Spacecraft extends Equations{
                 cost += dl*dl;
             }
         cost = Math.sqrt(cost);
+        // minimum trajectory computation
         //System.out.println(planets.get(8).getName());
         // double min = 1e12;
         // for(int j = length-1; j>0; j--){
@@ -388,7 +422,11 @@ public class Spacecraft extends Equations{
         // }
         return cost;
     }
-
+    /** RK4 derivative function: no more file I/O here! 
+     * @param t the t_span that we have
+     * @param y the y vector of the current value
+     * @return ydot the system of equation
+    */    
     public double[] f(double t, double[] y) {
         double[] ydot = y.clone();
         ArrayList<Double> forces = Forces(planets, t, step);
@@ -398,6 +436,13 @@ public class Spacecraft extends Equations{
         }
         return ydot;
     }
+    /**
+        * compute the forces in x,y and z.
+        * @param planets the different planets of the solar system
+        * @param t the duration of the simulation
+        * @param step the timestep use in the simulation
+        * @return a arrayList that contain the 3 forces
+    */    
     public ArrayList<Double> Forces(ArrayList<Planet> planets, double t, double step) {
         ArrayList<Double> force = new ArrayList<>();
         double Fx = 0, Fy = 0, Fz = 0;
@@ -419,6 +464,9 @@ public class Spacecraft extends Equations{
         force.add(Fz);
             return force;
     }
+    /** Update internal Planet objects from the flat state vector y 
+     * @param y the vector y with the current value
+    */
     @Override
     public void updatePos(double[] y) {
         int block = y.length;

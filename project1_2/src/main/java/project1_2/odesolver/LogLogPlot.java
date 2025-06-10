@@ -5,11 +5,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
+import project1_2.odegui.LineGraph.DoublePoint;
 import project1_2.odesolver.ODEParser.ParseError;
 
 public class LogLogPlot {
+    public static final double MIN_H = 0.00001;
+    public static final double MAX_H = 1.0;
+    public static final int NUM_POINTS = 1000;
+
     public static double[] logspace(double start, double stop, int numPoints) {
         double[] result = new double[numPoints];
         double logStart = Math.log10(start);
@@ -22,7 +28,7 @@ public class LogLogPlot {
         return result;
     }
     static double[] stepSizes(){
-        return logspace(0.00001, 1.0, 1000);
+        return logspace(MIN_H, MAX_H, NUM_POINTS);
     }
     static String prepareCSV(double[] stepSizes){
         String csv = "";
@@ -35,6 +41,77 @@ public class LogLogPlot {
         }
         return csv;
     }
+    public class LogLogOutput{
+        public HashMap<String, ArrayList<double[]>> solvers = new HashMap<>();
+        public HashMap<String, ArrayList<double[]>> theoreticalLines = new HashMap<>();
+    }
+    public static LogLogOutput calculate(){
+        LogLogPlot plot = new LogLogPlot();
+
+
+        LogLogOutput output = plot.new LogLogOutput();
+
+        double[] stepSizes = stepSizes();
+
+        String[] solverOptions = {"Euler", "Runge-Kutta 4", "Heun"};
+        String[] equations = {
+            "y' = y * sin(t)"
+        };
+        double[] initialValues = new double[]{1.0};
+        double[] t_span = new double[]{0.0, Math.PI};
+        ODESystem odeSystem = null;
+        double actualSolution = Math.exp((1.0-Math.cos(t_span[1])));
+        try{
+            ODEParser parser = new ODEParser();
+            odeSystem = parser.parse(equations);
+        }
+        catch(ParseError err){
+            System.out.println(err.toString());
+            return null;
+        }
+        
+        for (int i = 0; i < solverOptions.length; i++){
+            ArrayList<double[]> errs = new ArrayList<>();
+            for (int j = 0; j < stepSizes.length; j++){
+                double stepSize = stepSizes[j];
+                ODESolver solver = null;
+                switch (solverOptions[i]){
+                    case "Euler":
+                        solver = new EulerSolver();
+                        break;
+                    case "Runge-Kutta 4":
+                        solver = new RK4Solver();
+                        break;
+                    case "Heun":
+                        solver = new HeunSolver();
+                        break;
+                }
+                //double[] t_span = new double[]{0.0, stepSize};
+                ArrayList<Double>[] array = solver.solve(initialValues, t_span, stepSize, odeSystem);
+                double solution = array[1].getLast();
+                //double solution = array[1].get(array[1].size() - 1);
+                //double solution = solver.step(initialValues, stepSize, odeSystem)[1];
+                //double actualSolution = -2.5 * stepSize * stepSize + 1.0;
+                double err = Math.abs(solution - actualSolution);
+                //System.out.println(solution +"," + actualSolution);
+                double[] point = new double[]{
+                    Math.log10(stepSize), 
+                    Math.log10(err)
+                };
+                errs.add(point);
+            }
+            output.solvers.put(solverOptions[i], errs);
+        }
+
+        ArrayList<double[]> slope1 = generateConvergenceLine(stepSizes, 1e-3, 1e-6, 1); // O(h)
+        ArrayList<double[]> slope2 = generateConvergenceLine(stepSizes, 1e-3, 1e-6, 2); // O(h^2)
+        ArrayList<double[]> slope4 = generateConvergenceLine(stepSizes, 1e-3, 1e-6, 4); // O(h^4)
+        output.theoreticalLines.put("O(h)", slope1);
+        output.theoreticalLines.put("O(h^2)", slope2);
+        output.theoreticalLines.put("O(h^4)", slope4);
+
+        return output;
+    }
     public static void main(String[] args) throws IOException{
         double[] stepSizes = stepSizes();
         String csv = prepareCSV(stepSizes);
@@ -43,6 +120,7 @@ public class LogLogPlot {
 
         double zeta = 0.1;
         double omega = Math.TAU;
+        //double omega = 2* Math.PI;
         String[] equations = {
             "y' = y * sin(t)"
         };
@@ -78,6 +156,7 @@ public class LogLogPlot {
                 //double[] t_span = new double[]{0.0, stepSize};
                 ArrayList<Double>[] array = solver.solve(initialValues, t_span, stepSize, odeSystem);
                 double solution = array[1].getLast();
+                //double solution = array[1].get(array[1].size() - 1);
                 //double solution = solver.step(initialValues, stepSize, odeSystem)[1];
                 //double actualSolution = -2.5 * stepSize * stepSize + 1.0;
                 double err = Math.abs(solution - actualSolution);
@@ -93,78 +172,12 @@ public class LogLogPlot {
         Files.writeString(path, csv, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     
     }
-    public static double[][] solveDampedOscillator(double omega, double zeta, 
-                                                   double x0, double v0, double[] tSpan) {
-        
-        int n = tSpan.length;
-        double[][] result = new double[2][n]; // [0] = position, [1] = velocity
-        
-        if (zeta < 1.0) {
-            // Underdamped case (zeta < 1)
-            double omegaD = omega * Math.sqrt(1 - zeta * zeta); // Damped frequency
-            double alpha = zeta * omega; // Decay rate
-            
-            // Constants determined from initial conditions
-            double A = x0;
-            double B = (v0 + alpha * x0) / omegaD;
-            
-            for (int i = 0; i < n; i++) {
-                double t = tSpan[i];
-                double expTerm = Math.exp(-alpha * t);
-                double cosTerm = Math.cos(omegaD * t);
-                double sinTerm = Math.sin(omegaD * t);
-                
-                // Position: x(t) = e^(-alpha*t) * [A*cos(omegaD*t) + B*sin(omegaD*t)]
-                result[0][i] = expTerm * (A * cosTerm + B * sinTerm);
-                
-                // Velocity: x'(t) = derivative of position
-                result[1][i] = expTerm * ((-alpha * A + omegaD * B) * cosTerm + 
-                                         (-alpha * B - omegaD * A) * sinTerm);
-            }
-            
-        } else if (zeta == 1.0) {
-            // Critically damped case (zeta = 1)
-            double alpha = omega; // alpha = zeta * omega = omega
-            
-            // Constants determined from initial conditions
-            double A = x0;
-            double B = v0 + alpha * x0;
-            
-            for (int i = 0; i < n; i++) {
-                double t = tSpan[i];
-                double expTerm = Math.exp(-alpha * t);
-                
-                // Position: x(t) = e^(-alpha*t) * (A + B*t)
-                result[0][i] = expTerm * (A + B * t);
-                
-                // Velocity: x'(t) = e^(-alpha*t) * (B - alpha*(A + B*t))
-                result[1][i] = expTerm * (B - alpha * (A + B * t));
-            }
-            
-        } else {
-            // Overdamped case (zeta > 1)
-            double discriminant = Math.sqrt(zeta * zeta - 1);
-            double r1 = -omega * (zeta - discriminant); // First root
-            double r2 = -omega * (zeta + discriminant); // Second root
-            
-            // Constants determined from initial conditions
-            // x0 = A + B, v0 = r1*A + r2*B
-            double A = (v0 - r2 * x0) / (r1 - r2);
-            double B = x0 - A;
-            
-            for (int i = 0; i < n; i++) {
-                double t = tSpan[i];
-                double exp1 = Math.exp(r1 * t);
-                double exp2 = Math.exp(r2 * t);
-                
-                // Position: x(t) = A*e^(r1*t) + B*e^(r2*t)
-                result[0][i] = A * exp1 + B * exp2;
-                
-                // Velocity: x'(t) = r1*A*e^(r1*t) + r2*B*e^(r2*t)
-                result[1][i] = r1 * A * exp1 + r2 * B * exp2;
-            }
+    static ArrayList<double[]> generateConvergenceLine(double[] hValues, double hRef, double errorRef, int order) {
+        ArrayList<double[]> points = new ArrayList<>();
+        for (double h : hValues) {
+            double error = errorRef * Math.pow(h / hRef, order);
+            points.add(new double[] { Math.log10(h), Math.log10(error)});
         }
-        
-        return result;
+        return points;
     }
 }
