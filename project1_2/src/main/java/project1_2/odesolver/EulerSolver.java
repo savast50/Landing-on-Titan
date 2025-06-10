@@ -6,6 +6,13 @@ import project1_2.Physics.Equations;
 
 public class EulerSolver implements ODESolver {
 
+    /** solver for Euler
+     * @param initialValues the initial value of the system
+     * @param t_span the time span of the solver
+     * @param stepSize the time step use for the solver
+     * @param systemofEquation the system of equation use for the solver
+     * @return the solution of the system
+    */
     @Override
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations) {
         int variablesLen = initialValues.length;
@@ -38,6 +45,14 @@ public class EulerSolver implements ODESolver {
 
         return res;
     }
+
+    /** solver for Heun
+     * @param initialValues the initial value of the system
+     * @param t_span the time span of the solver
+     * @param stepSize the time step use for the solver
+     * @param systemofEquation the system of equation use for the solver
+     * @return the solution of the system
+    */
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, Equations systemOfEquations) {
         int variablesLen = initialValues.length;
         double[] y = initialValues.clone();

@@ -9,7 +9,13 @@ public class RK4Solver implements ODESolver{
         return -2 * y;
     }
     @Override
-    /*
+    /** solver for Runge-Kutta order 4
+     * @param initialValues the initial value of the system
+     * @param t_span the time span of the solver
+     * @param stepSize the time step use for the solver
+     * @param systemofEquation the system of equation use for the solver
+     * @return the solution of the system
+    */
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations) {
         if (initialValues == null || initialValues.length == 0) {
             throw new IllegalArgumentException("initialValues cannot be null or empty.");
@@ -113,77 +119,90 @@ public class RK4Solver implements ODESolver{
 
         return results;
     }
-        */
-    
-    public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations){
 
-        int varLength = initialValues.length;
-        double[] X = initialValues.clone();
+    // public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, ODESystem systemOfEquations){
+
+    //     int varLength = initialValues.length;
+    //     double[] X = initialValues.clone();
         
-        @SuppressWarnings("unchecked")
-        ArrayList<Double>[] res = new ArrayList[varLength + 1];
+    //     @SuppressWarnings("unchecked")
+    //     ArrayList<Double>[] res = new ArrayList[varLength + 1];
 
-        for(int i = 0; i < varLength + 1; i++)
-            res[i] = new ArrayList<Double>();
+    //     for(int i = 0; i < varLength + 1; i++)
+    //         res[i] = new ArrayList<Double>();
 
 
-        double t_start = t_span[0];
-        double t_stop = t_span[1];
-        double t = t_start;
+    //     double t_start = t_span[0];
+    //     double t_stop = t_span[1];
+    //     double t = t_start;
     
 
-        double[] k1, k2, k3, k4, tmp;
+    //     double[] k1, k2, k3, k4, tmp;
 
-        while( t < t_stop) {
-            double h = Math.min(stepSize, t_stop - t);
+    //     while( t < t_stop) {
+    //         double h = Math.min(stepSize, t_stop - t);
 
-            k1 = systemOfEquations.f(t, X);
-            double[] tmp1 = MultVec(h/2., k1);
-            k2 = systemOfEquations.f(t + h/2., AddVec(X, tmp1));
-            double[] tmp2 = MultVec(h/2., k2);
-            k3 = systemOfEquations.f(t + h/2., AddVec(X, tmp2));
-            double[] tmp3 = MultVec(h, k3);
-            k4 = systemOfEquations.f(t + h, AddVec(X, tmp3));
+    //         k1 = systemOfEquations.f(t, X);
+    //         double[] tmp1 = MultVec(h/2., k1);
+    //         k2 = systemOfEquations.f(t + h/2., AddVec(X, tmp1));
+    //         double[] tmp2 = MultVec(h/2., k2);
+    //         k3 = systemOfEquations.f(t + h/2., AddVec(X, tmp2));
+    //         double[] tmp3 = MultVec(h, k3);
+    //         k4 = systemOfEquations.f(t + h, AddVec(X, tmp3));
 
-            tmp = AddVec(k1, k4);
-            tmp = AddVec(tmp, MultVec(2., k2));
-            tmp = AddVec(tmp, MultVec(2., k3));
-            tmp = MultVec(h/6., tmp);
-            X = AddVec(X, tmp);
-            res[0].add(t);
-            for(int i = 0; i < varLength; i++)
-                res[i+1].add(X[i]);
-            t += h;
-        }
+    //         tmp = AddVec(k1, k4);
+    //         tmp = AddVec(tmp, MultVec(2., k2));
+    //         tmp = AddVec(tmp, MultVec(2., k3));
+    //         tmp = MultVec(h/6., tmp);
+    //         X = AddVec(X, tmp);
+    //         res[0].add(t);
+    //         for(int i = 0; i < varLength; i++)
+    //             res[i+1].add(X[i]);
+    //         t += h;
+    //     }
 
-        return res;
-    }
+    //     return res;
+    // }
+
+    /** step for Runge-Kutta order 4
+     * @param initialValues the initial value of the system
+     * @param stepSize the time step use for the solver
+     * @param systemofEquation the system of equation use for the solver
+     * @return the step size
+    */
     @Override
     public double[] step(double[] initialValues, double stepSize, ODESystem systemOfEquations) {
-    double[] X = initialValues.clone();
-    double t = 0.0;
+        double[] X = initialValues.clone();
+        double t = 0.0;
 
-    double[] k1 = systemOfEquations.f(t, X);
-    double[] k2 = systemOfEquations.f(t + stepSize / 2.0, AddVec(X, MultVec(stepSize / 2.0, k1)));
-    double[] k3 = systemOfEquations.f(t + stepSize / 2.0, AddVec(X, MultVec(stepSize / 2.0, k2)));
-    double[] k4 = systemOfEquations.f(t + stepSize, AddVec(X, MultVec(stepSize, k3)));
+        double[] k1 = systemOfEquations.f(t, X);
+        double[] k2 = systemOfEquations.f(t + stepSize / 2.0, AddVec(X, MultVec(stepSize / 2.0, k1)));
+        double[] k3 = systemOfEquations.f(t + stepSize / 2.0, AddVec(X, MultVec(stepSize / 2.0, k2)));
+        double[] k4 = systemOfEquations.f(t + stepSize, AddVec(X, MultVec(stepSize, k3)));
 
-    double[] delta = AddVec(
-        AddVec(k1, MultVec(2.0, k2)),
-        AddVec(MultVec(2.0, k3), k4)
-    );
-    delta = MultVec(stepSize / 6.0, delta);
+        double[] delta = AddVec(
+            AddVec(k1, MultVec(2.0, k2)),
+            AddVec(MultVec(2.0, k3), k4)
+        );
+        delta = MultVec(stepSize / 6.0, delta);
 
-    double[] newX = AddVec(X, delta);
+        double[] newX = AddVec(X, delta);
 
-    // Create result array: first element is t (still 0), followed by the new values
-    double[] result = new double[1 + newX.length];
-    result[0] = t + stepSize;  // optionally update t here (currently unused outside)
-    System.arraycopy(newX, 0, result, 1, newX.length);
+        // Create result array: first element is t (still 0), followed by the new values
+        double[] result = new double[1 + newX.length];
+        result[0] = t + stepSize;  // optionally update t here (currently unused outside)
+        System.arraycopy(newX, 0, result, 1, newX.length);
 
-    return result;
-}
+        return result;
+    }
 
+    /** solver for Runge-Kutta order 4
+     * @param initialValues the initial value of the system
+     * @param t_span the time span of the solver
+     * @param stepSize the time step use for the solver
+     * @param systemofEquation the system of equation use for the solver
+     * @return the solution of the system
+    */
     public ArrayList<Double>[] solve(double[] initialValues, double[] t_span, double stepSize, Equations systemOfEquations){
         double h = stepSize;
 
@@ -228,14 +247,22 @@ public class RK4Solver implements ODESolver{
 
         return res;
     }
-
+    /** multiplication of vector
+     * @param a the element that we use for the multiplication
+     * @param v the second vector
+     * @return the result
+    */
     private double[] MultVec(double a, double[] v) {
         double[] w = new double[v.length];
         for(int i = 0; i < v.length; i++)
             w[i] = a * v[i];
         return w;
     }
-
+    /** addition of vector
+     * @param v1 the first vector
+     * @param v2 the second vector
+     * @return the result
+    */
     private double[] AddVec(double[] v1, double[] v2) {
         double[] w = new double[v1.length];
         for(int i = 0; i < v1.length; i++)

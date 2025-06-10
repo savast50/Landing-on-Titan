@@ -89,6 +89,7 @@ public class LogLogPlot {
                 //double[] t_span = new double[]{0.0, stepSize};
                 ArrayList<Double>[] array = solver.solve(initialValues, t_span, stepSize, odeSystem);
                 double solution = array[1].getLast();
+                //double solution = array[1].get(array[1].size() - 1);
                 //double solution = solver.step(initialValues, stepSize, odeSystem)[1];
                 //double actualSolution = -2.5 * stepSize * stepSize + 1.0;
                 double err = Math.abs(solution - actualSolution);
@@ -119,6 +120,7 @@ public class LogLogPlot {
 
         double zeta = 0.1;
         double omega = Math.TAU;
+        //double omega = 2* Math.PI;
         String[] equations = {
             "y' = y * sin(t)"
         };
@@ -154,6 +156,7 @@ public class LogLogPlot {
                 //double[] t_span = new double[]{0.0, stepSize};
                 ArrayList<Double>[] array = solver.solve(initialValues, t_span, stepSize, odeSystem);
                 double solution = array[1].getLast();
+                //double solution = array[1].get(array[1].size() - 1);
                 //double solution = solver.step(initialValues, stepSize, odeSystem)[1];
                 //double actualSolution = -2.5 * stepSize * stepSize + 1.0;
                 double err = Math.abs(solution - actualSolution);
