@@ -1,20 +1,7 @@
 package project1_2.Physics;
 //chimper was here
 public class HeuristicController {
-/* ok so this shit started as an open controller but i wanted to 
-make it work for any entry point like hanno said, but as i was 
-trying to do that i made it a closed loop without realising, i 
-realised only when i was done because i was so focused on fixing 
-every fucking bug that arose.
-
-i dont think its a problem since project requirement says achieve 
-successful landing with at least one controller, and now we have 
-two (closed loop) controllers that achieve successful landing, 
-this one being a heuristic controller and other one being a 
-proper PID one.
-
-we can rename this controller after we talk about it in meeting
- */ 
+    
     public static void main(String[] args) {
         // initial conditions, works for any value tested and working
         double x = 0;    // horizontal position (m)

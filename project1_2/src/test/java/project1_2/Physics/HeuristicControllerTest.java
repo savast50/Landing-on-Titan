@@ -8,6 +8,6 @@ public class HeuristicControllerTest {
 
     @Test
     public void heuristicControllerTest_mainRunsWithoutException() {
-        assertDoesNotThrow(() -> HeuristicController.main(new String[]{}));
+        assertDoesNotThrow(() -> HeuristicControllerWithWind.main(new String[]{}));
     }
 }
